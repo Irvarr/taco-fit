@@ -1,0 +1,186 @@
+{
+  "note": "Phase 3 review checks against the Phase 2 prototype.",
+  "density": {
+    "0": {
+      "phase2_as_measured": {
+        "foods": 15611,
+        "nutrient_rows": 164005,
+        "rows_per_food": 10.51,
+        "db_mb": 13.25,
+        "food_nutrient_mb": 7.35,
+        "food_nutrient_share": 55.5
+      },
+      "corrected": {
+        "foods": 15611,
+        "nutrient_rows": 183839,
+        "rows_per_food": 11.78,
+        "db_mb": 14.15,
+        "food_nutrient_mb": 8.25,
+        "food_nutrient_share": 58.3
+      },
+      "db_mb_delta_pct": 6.8
+    },
+    "50000": {
+      "phase2_as_measured": {
+        "foods": 65611,
+        "nutrient_rows": 662931,
+        "rows_per_food": 10.1,
+        "db_mb": 57.85,
+        "food_nutrient_mb": 30.08,
+        "food_nutrient_share": 52.0
+      },
+      "corrected": {
+        "foods": 65611,
+        "nutrient_rows": 533743,
+        "rows_per_food": 8.13,
+        "db_mb": 51.96,
+        "food_nutrient_mb": 24.19,
+        "food_nutrient_share": 46.6
+      },
+      "db_mb_delta_pct": -10.2
+    },
+    "250000": {
+      "phase2_as_measured": {
+        "foods": 265611,
+        "nutrient_rows": 2662411,
+        "rows_per_food": 10.02,
+        "db_mb": 236.75,
+        "food_nutrient_mb": 121.16,
+        "food_nutrient_share": 51.2
+      },
+      "corrected": {
+        "foods": 265611,
+        "nutrient_rows": 1933835,
+        "rows_per_food": 7.28,
+        "db_mb": 203.56,
+        "food_nutrient_mb": 87.97,
+        "food_nutrient_share": 43.2
+      },
+      "db_mb_delta_pct": -14.0
+    }
+  },
+  "tokenizer": {
+    "brand_terms_altered": {
+      "fairlife": [
+        "fairlife",
+        "fairlif"
+      ],
+      "kelloggs": [
+        "kelloggs",
+        "kellogg"
+      ],
+      "nestle": [
+        "nestle",
+        "nestl"
+      ],
+      "danone": [
+        "danone",
+        "danon"
+      ],
+      "campbells": [
+        "campbells",
+        "campbel"
+      ],
+      "cheerios": [
+        "cheerios",
+        "cheerio"
+      ],
+      "doritos": [
+        "doritos",
+        "dorito"
+      ],
+      "gatorade": [
+        "gatorade",
+        "gatorad"
+      ],
+      "pringles": [
+        "pringles",
+        "pringl"
+      ],
+      "oikos": [
+        "oikos",
+        "oiko"
+      ]
+    },
+    "spanish_terms_altered": {
+      "frijoles": [
+        "frijoles",
+        "frijol"
+      ],
+      "tortillas": [
+        "tortillas",
+        "tortilla"
+      ],
+      "aguacate": [
+        "aguacate",
+        "aguac"
+      ],
+      "leche": [
+        "leche",
+        "lech"
+      ],
+      "huevos": [
+        "huevos",
+        "huevo"
+      ],
+      "carne": [
+        "carne",
+        "carn"
+      ]
+    },
+    "brands_failing_self_match": [],
+    "verdict": "safe"
+  },
+  "serving_ids": {
+    "compared": 12,
+    "ids_changed": 0,
+    "ids_repointed_to_different_serving": 0,
+    "examples": [],
+    "verdict": "stable in this scenario"
+  },
+  "gtin": {
+    "records_sharing_gtin": 3,
+    "ambiguous_gtins": 1,
+    "kcal_spread": 2.0,
+    "verdict": "Phase 2 has no product-identity concept; a rule is required"
+  },
+  "barcode": {
+    "049000050103": {
+      "why": "UPC-A 12 digit",
+      "normalised": "00049000050103"
+    },
+    "0049000050103": {
+      "why": "EAN-13 form of the same product",
+      "normalised": "00049000050103"
+    },
+    "00049000050103": {
+      "why": "GTIN-14 form of the same product",
+      "normalised": "00049000050103"
+    },
+    "4900005010": {
+      "why": "10 digits, short",
+      "normalised": "00004900005010"
+    },
+    "": {
+      "why": "empty",
+      "normalised": null
+    },
+    "None": {
+      "why": "null",
+      "normalised": null
+    },
+    "123456789012345": {
+      "why": "15 digits, too long",
+      "normalised": null
+    },
+    "0-49000-05010-3": {
+      "why": "hyphenated",
+      "normalised": "00049000050103"
+    },
+    "abc": {
+      "why": "non-numeric",
+      "normalised": null
+    },
+    "upc_ean_gtin_equivalence": true
+  }
+}

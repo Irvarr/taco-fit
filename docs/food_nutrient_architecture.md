@@ -37,6 +37,20 @@ claiming an exact size for a real bundled FDC catalogue.
 of Phase 4.** The prototype scripts are written to accept real CSVs when a
 network path exists.
 
+> **Correction applied in Phase 3.** The Phase 2 corpus generated nutrient
+> density backwards: Foundation Foods averaged 8.94 extended nutrients against
+> Branded's 9.98, when lab-analysed foods should carry far more than label
+> data. Cause: the extended-nutrient pool holds only 13 members and the scaling
+> formula divided by each tier's own upper bound, so Foundation's large divisor
+> crushed it below Branded.
+>
+> Re-measured with realistic per-tier density, the size figures in §4 move by
+> **+6.8% (Option A), −10.2% (Option B), −14.0% (Option C)** — Option A was
+> understated, B and C overstated. The bundle *ranking* and the Option B
+> recommendation are unaffected, and `food_nutrient` remains the largest table
+> either way. Treat every megabyte figure below as ±15% until real data is
+> imported. Details: `docs/food_architecture_review.md` §5.
+
 ---
 
 ## 1. Current state (what exists today)
@@ -562,11 +576,19 @@ CREATE TABLE food (
   kcal_100 REAL, protein_100 REAL, carb_100 REAL, fat_100 REAL, fiber_100 REAL);
 
 CREATE TABLE serving (
+  -- NOTE (Phase 3): this integer id is assigned by insertion order and is NOT
+  -- stable across catalogue rebuilds. It is a join key inside the catalogue
+  -- only. Durable user data must never reference a serving by this id --
+  -- store (description, grams) instead. See food_architecture_review.md 17.
   id INTEGER PRIMARY KEY, food_id TEXT NOT NULL REFERENCES food(id),
   description TEXT NOT NULL, amount REAL NOT NULL,
   grams REAL,                       -- NULL = no known gram equivalent
   is_default INTEGER NOT NULL DEFAULT 0, source TEXT NOT NULL);
 
+-- NOTE (Phase 3): measured, switching these TEXT keys to INTEGER surrogates
+-- shrinks this table by 59% and the whole catalogue by 31% (57.9 -> 40.0 MB at
+-- Option B). Phase 4 should build the INTEGER form; the stable public id stays
+-- on `food`, so the ID contract is unaffected. See review 16.
 CREATE TABLE food_nutrient (
   food_id TEXT NOT NULL, nutrient_id TEXT NOT NULL, amount REAL NOT NULL,
   PRIMARY KEY (food_id, nutrient_id)) WITHOUT ROWID;
@@ -606,6 +628,13 @@ Normalisation rules, implemented and exercised in the prototype:
 **Published**: USDA Branded Foods supplies `gtin_upc` alongside
 `serving_size`, `serving_size_unit` and `household_serving_fulltext`, so v1's
 importer can populate this from day one.
+
+> **Gap found in Phase 3.** This section treats a barcode as if it identified
+> one catalogue record. It does not: several FDC records legitimately share a
+> GTIN as labels are resubmitted over time, and a reproduction showed three
+> records on one GTIN spanning 50-52 kcal with no deterministic winner.
+> Catalogue-record identity and commercial-product identity are different
+> things and v1 needs both. See `docs/food_architecture_review.md` §9.
 
 ---
 
