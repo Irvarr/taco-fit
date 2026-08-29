@@ -1,0 +1,373 @@
+{
+  "generic chicken breast": {
+    "id": "usda:sr_legacy:171077",
+    "source": "usda_sr_legacy",
+    "name": "Chicken, broilers or fryers, breast, meat only, raw",
+    "brand": null,
+    "barcode": null,
+    "core": {
+      "energy_kcal": 120.0,
+      "protein": 22.5,
+      "carbohydrate": 0.0,
+      "fat": 2.62,
+      "fiber": 0.0
+    },
+    "servings": [
+      {
+        "description": "1 breast, bone and skin removed",
+        "amount": 1.0,
+        "grams": 174.0,
+        "is_default": true,
+        "source": "fdc_portion"
+      },
+      {
+        "description": "1 oz",
+        "amount": 1.0,
+        "grams": 28.35,
+        "is_default": false,
+        "source": "fdc_portion"
+      }
+    ],
+    "extended": {
+      "calcium": 5.0,
+      "cholesterol": 73.0,
+      "iron": 0.37,
+      "monounsaturated_fat": 0.63,
+      "polyunsaturated_fat": 0.51,
+      "potassium": 334.0,
+      "saturated_fat": 0.68,
+      "sodium": 45.0,
+      "sugar": 0.0,
+      "vitamin_c": 0.0
+    }
+  },
+  "banana": {
+    "id": "usda:foundation:747997",
+    "source": "usda_foundation",
+    "name": "Bananas, ripe and slightly ripe, raw",
+    "brand": null,
+    "barcode": null,
+    "core": {
+      "energy_kcal": 89.0,
+      "protein": 1.09,
+      "carbohydrate": 22.8,
+      "fat": 0.33,
+      "fiber": 2.6
+    },
+    "servings": [
+      {
+        "description": "1 medium (7\" to 7-7/8\" long)",
+        "amount": 1.0,
+        "grams": 118.0,
+        "is_default": true,
+        "source": "fdc_portion"
+      },
+      {
+        "description": "1 cup, sliced",
+        "amount": 1.0,
+        "grams": 150.0,
+        "is_default": false,
+        "source": "fdc_portion"
+      },
+      {
+        "description": "1 large",
+        "amount": 1.0,
+        "grams": 136.0,
+        "is_default": false,
+        "source": "fdc_portion"
+      }
+    ],
+    "extended": {
+      "calcium": 5.0,
+      "cholesterol": 0.0,
+      "iron": 0.26,
+      "potassium": 358.0,
+      "saturated_fat": 0.112,
+      "sodium": 1.0,
+      "sugar": 12.2,
+      "vitamin_a_rae": 3.0,
+      "vitamin_c": 8.7
+    }
+  },
+  "oats / oatmeal": {
+    "id": "usda:sr_legacy:169705",
+    "source": "usda_sr_legacy",
+    "name": "Oats, raw",
+    "brand": null,
+    "barcode": null,
+    "core": {
+      "energy_kcal": 389.0,
+      "protein": 16.9,
+      "carbohydrate": 66.3,
+      "fat": 6.9,
+      "fiber": 10.6
+    },
+    "servings": [
+      {
+        "description": "1 cup",
+        "amount": 1.0,
+        "grams": 156.0,
+        "is_default": true,
+        "source": "fdc_portion"
+      },
+      {
+        "description": "0.5 cup",
+        "amount": 1.0,
+        "grams": 78.0,
+        "is_default": false,
+        "source": "fdc_portion"
+      }
+    ],
+    "extended": {
+      "calcium": 54.0,
+      "cholesterol": 0.0,
+      "iron": 4.72,
+      "potassium": 429.0,
+      "saturated_fat": 1.22,
+      "sodium": 2.0,
+      "sugar": 0.0
+    }
+  },
+  "generic Greek yogurt": {
+    "id": "usda:sr_legacy:170890",
+    "source": "usda_sr_legacy",
+    "name": "Yogurt, Greek, plain, nonfat",
+    "brand": null,
+    "barcode": null,
+    "core": {
+      "energy_kcal": 59.0,
+      "protein": 10.2,
+      "carbohydrate": 3.6,
+      "fat": 0.39,
+      "fiber": 0.0
+    },
+    "servings": [
+      {
+        "description": "1 container (170 g)",
+        "amount": 1.0,
+        "grams": 170.0,
+        "is_default": true,
+        "source": "fdc_portion"
+      },
+      {
+        "description": "1 cup",
+        "amount": 1.0,
+        "grams": 245.0,
+        "is_default": false,
+        "source": "fdc_portion"
+      }
+    ],
+    "extended": {
+      "calcium": 110.0,
+      "cholesterol": 5.0,
+      "potassium": 141.0,
+      "saturated_fat": 0.117,
+      "sodium": 36.0,
+      "sugar": 3.24
+    }
+  },
+  "branded Fairlife product": {
+    "id": "usda:branded:2032443",
+    "source": "usda_branded",
+    "name": "Fairlife, Ultra-Filtered Milk, 2% Reduced Fat",
+    "brand": "Fairlife, LLC",
+    "barcode": "00811620021401",
+    "core": {
+      "energy_kcal": 51.0,
+      "protein": 5.29,
+      "carbohydrate": 2.35,
+      "fat": 2.06,
+      "fiber": 0.0
+    },
+    "servings": [
+      {
+        "description": "1 cup",
+        "amount": 1.0,
+        "grams": 240.0,
+        "is_default": true,
+        "source": "fdc_label"
+      }
+    ],
+    "extended": {
+      "calcium": 235.0,
+      "cholesterol": 6.0,
+      "potassium": 235.0,
+      "saturated_fat": 1.18,
+      "sodium": 47.0,
+      "sugar": 2.35,
+      "vitamin_a_rae": 76.0,
+      "vitamin_d": 1.4
+    }
+  },
+  "branded beverage (Coca-Cola)": {
+    "id": "usda:branded:2100221",
+    "source": "usda_branded",
+    "name": "Coca-Cola, Classic",
+    "brand": "The Coca-Cola Company",
+    "barcode": "00049000050103",
+    "core": {
+      "energy_kcal": 42.0,
+      "protein": 0.0,
+      "carbohydrate": 10.6,
+      "fat": 0.0,
+      "fiber": 0.0
+    },
+    "servings": [
+      {
+        "description": "1 can",
+        "amount": 1.0,
+        "grams": 368.0,
+        "is_default": true,
+        "source": "fdc_label"
+      }
+    ],
+    "extended": {
+      "potassium": 0.0,
+      "sodium": 4.0,
+      "sugar": 10.6
+    }
+  },
+  "corn tortilla": {
+    "id": "usda:sr_legacy:171705",
+    "source": "usda_sr_legacy",
+    "name": "Tortillas, ready-to-bake or -fry, corn",
+    "brand": null,
+    "barcode": null,
+    "core": {
+      "energy_kcal": 218.0,
+      "protein": 5.7,
+      "carbohydrate": 44.6,
+      "fat": 2.85,
+      "fiber": 6.3
+    },
+    "servings": [
+      {
+        "description": "1 tortilla, medium (approx 6\" dia)",
+        "amount": 1.0,
+        "grams": 26.0,
+        "is_default": true,
+        "source": "fdc_portion"
+      }
+    ],
+    "extended": {
+      "calcium": 81.0,
+      "iron": 1.23,
+      "potassium": 186.0,
+      "sodium": 45.0,
+      "sugar": 0.88
+    }
+  },
+  "food with multiple servings (most servings: 3)": {
+    "id": "usda:foundation:747997",
+    "source": "usda_foundation",
+    "name": "Bananas, ripe and slightly ripe, raw",
+    "brand": null,
+    "barcode": null,
+    "core": {
+      "energy_kcal": 89.0,
+      "protein": 1.09,
+      "carbohydrate": 22.8,
+      "fat": 0.33,
+      "fiber": 2.6
+    },
+    "servings": [
+      {
+        "description": "1 medium (7\" to 7-7/8\" long)",
+        "amount": 1.0,
+        "grams": 118.0,
+        "is_default": true,
+        "source": "fdc_portion"
+      },
+      {
+        "description": "1 cup, sliced",
+        "amount": 1.0,
+        "grams": 150.0,
+        "is_default": false,
+        "source": "fdc_portion"
+      },
+      {
+        "description": "1 large",
+        "amount": 1.0,
+        "grams": 136.0,
+        "is_default": false,
+        "source": "fdc_portion"
+      }
+    ],
+    "extended": {
+      "calcium": 5.0,
+      "cholesterol": 0.0,
+      "iron": 0.26,
+      "potassium": 358.0,
+      "saturated_fat": 0.112,
+      "sodium": 1.0,
+      "sugar": 12.2,
+      "vitamin_a_rae": 3.0,
+      "vitamin_c": 8.7
+    }
+  },
+  "food with incomplete micronutrients": {
+    "id": "usda:branded:2455001",
+    "source": "usda_branded",
+    "name": "Optimum Nutrition, Gold Standard 100% Whey Protein Powder, Vanilla",
+    "brand": "Glanbia Performance Nutrition",
+    "barcode": "00748927024104",
+    "core": {
+      "energy_kcal": 400.0,
+      "protein": 79.0,
+      "carbohydrate": 10.0,
+      "fat": 4.0,
+      "fiber": 0.0
+    },
+    "servings": [
+      {
+        "description": "1 scoop",
+        "amount": 1.0,
+        "grams": 30.4,
+        "is_default": true,
+        "source": "fdc_label"
+      }
+    ],
+    "extended": {
+      "calcium": 400.0,
+      "cholesterol": 190.0,
+      "sodium": 430.0
+    }
+  },
+  "food with a usable barcode": {
+    "id": "usda:branded:2455002",
+    "source": "usda_branded",
+    "name": "Chobani, Greek Yogurt, Plain, Whole Milk",
+    "brand": "Chobani, LLC",
+    "barcode": "00894700010045",
+    "core": {
+      "energy_kcal": 97.0,
+      "protein": 8.8,
+      "carbohydrate": 4.4,
+      "fat": 5.0,
+      "fiber": 0.0
+    },
+    "servings": [
+      {
+        "description": "1 container",
+        "amount": 1.0,
+        "grams": null,
+        "is_default": true,
+        "source": "fdc_label"
+      },
+      {
+        "description": "1 cup",
+        "amount": 1.0,
+        "grams": 227.0,
+        "is_default": false,
+        "source": "fdc_portion"
+      }
+    ],
+    "extended": {
+      "calcium": 106.0,
+      "cholesterol": 15.0,
+      "saturated_fat": 3.2,
+      "sodium": 41.0,
+      "sugar": 4.4
+    }
+  }
+}

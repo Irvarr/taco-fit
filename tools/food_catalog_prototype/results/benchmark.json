@@ -1,0 +1,984 @@
+{
+  "sqlite_version": "3.45.1",
+  "python": "3.11.15",
+  "data_source": "SYNTHETIC FDC-shaped corpus (see corpus.py). Not real FoodData Central data.",
+  "fts_variants": {
+    "none": {
+      "db_mb": 55.87,
+      "tables_mb": {
+        "food_nutrient": 30.08,
+        "food": 15.18,
+        "serving": 3.78,
+        "idx_serving_food": 1.89,
+        "sqlite_autoindex_food_1": 1.88,
+        "idx_food_source_ref": 1.88,
+        "idx_food_barcode": 1.15,
+        "sqlite_stat1": 0.0,
+        "sqlite_schema": 0.0,
+        "sqlite_autoindex_nutrient_1": 0.0,
+        "sqlite_autoindex_catalog_meta_1": 0.0,
+        "nutrient": 0.0,
+        "catalog_meta": 0.0
+      }
+    },
+    "fts5_external_content": {
+      "db_mb": 57.85,
+      "tables_mb": {
+        "food_nutrient": 30.08,
+        "food": 15.18,
+        "serving": 3.78,
+        "idx_serving_food": 1.89,
+        "sqlite_autoindex_food_1": 1.88,
+        "idx_food_source_ref": 1.88,
+        "food_fts_data": 1.33,
+        "idx_food_barcode": 1.15,
+        "food_fts_docsize": 0.65,
+        "sqlite_stat1": 0.0,
+        "sqlite_schema": 0.0,
+        "sqlite_autoindex_nutrient_1": 0.0,
+        "sqlite_autoindex_catalog_meta_1": 0.0,
+        "nutrient": 0.0,
+        "food_fts_idx": 0.0,
+        "food_fts_config": 0.0,
+        "catalog_meta": 0.0
+      },
+      "latency_median_ms": 3.087
+    },
+    "fts5_standalone": {
+      "db_mb": 62.96,
+      "tables_mb": {
+        "food_nutrient": 30.08,
+        "food": 15.18,
+        "food_fts_content": 5.05,
+        "serving": 3.78,
+        "idx_serving_food": 1.89,
+        "sqlite_autoindex_food_1": 1.88,
+        "idx_food_source_ref": 1.88,
+        "food_fts_data": 1.33,
+        "idx_food_barcode": 1.15,
+        "food_fts_docsize": 0.71,
+        "sqlite_stat1": 0.0,
+        "sqlite_schema": 0.0,
+        "sqlite_autoindex_nutrient_1": 0.0,
+        "sqlite_autoindex_catalog_meta_1": 0.0,
+        "nutrient": 0.0,
+        "food_fts_idx": 0.0,
+        "food_fts_config": 0.0,
+        "catalog_meta": 0.0
+      },
+      "latency_median_ms": 2.991
+    },
+    "fts4_external_content": {
+      "db_mb": 58.03,
+      "tables_mb": {
+        "food_nutrient": 30.08,
+        "food": 15.18,
+        "serving": 3.78,
+        "idx_serving_food": 1.89,
+        "sqlite_autoindex_food_1": 1.88,
+        "idx_food_source_ref": 1.88,
+        "food_fts_segments": 1.5,
+        "idx_food_barcode": 1.15,
+        "food_fts_docsize": 0.65,
+        "sqlite_stat1": 0.0,
+        "sqlite_schema": 0.0,
+        "sqlite_autoindex_nutrient_1": 0.0,
+        "sqlite_autoindex_food_fts_segdir_1": 0.0,
+        "sqlite_autoindex_catalog_meta_1": 0.0,
+        "nutrient": 0.0,
+        "food_fts_stat": 0.0,
+        "food_fts_segdir": 0.0,
+        "catalog_meta": 0.0
+      },
+      "query_error": "unable to use function bm25 in the requested context"
+    }
+  },
+  "bundles": {
+    "A_small_generic_only": {
+      "branded_count": 0,
+      "counts": {
+        "foods": 15611,
+        "servings": 21004,
+        "nutrient_rows": 164005,
+        "with_barcode": 6,
+        "servings_unknown_grams": 1
+      },
+      "db_bytes": 13250560,
+      "db_mb": 13.25,
+      "db_gzip_mb": 2.76,
+      "tables_mb": {
+        "food_nutrient": 7.35,
+        "food": 2.88,
+        "serving": 1.19,
+        "idx_serving_food": 0.59,
+        "sqlite_autoindex_food_1": 0.43,
+        "idx_food_source_ref": 0.43,
+        "food_fts_data": 0.2,
+        "food_fts_docsize": 0.15,
+        "sqlite_stat1": 0.0,
+        "sqlite_schema": 0.0,
+        "sqlite_autoindex_nutrient_1": 0.0,
+        "sqlite_autoindex_catalog_meta_1": 0.0,
+        "nutrient": 0.0,
+        "idx_food_barcode": 0.0,
+        "food_fts_idx": 0.0,
+        "food_fts_config": 0.0,
+        "catalog_meta": 0.0
+      },
+      "latency_ms": {
+        "chicken breast": 0.573,
+        "egg": 0.398,
+        "eggs": 0.384,
+        "oatmeal": 0.039,
+        "oats": 0.038,
+        "greek yogurt": 0.044,
+        "fairlife": 0.036,
+        "protein shake": 0.042,
+        "coca-cola": 0.048,
+        "coke zero": 0.038,
+        "tortilla": 0.038,
+        "corn tortilla": 0.041,
+        "flour tortilla": 0.041,
+        "avocado": 0.035,
+        "rice": 2.462,
+        "ground beef": 0.511,
+        "ribeye": 0.042,
+        "whey protein": 0.04,
+        "banana": 0.032
+      },
+      "latency_median_ms": 0.041,
+      "latency_p95_ms": 2.462,
+      "build_seconds": 0.9
+    },
+    "B_balanced_curated_branded": {
+      "branded_count": 50000,
+      "counts": {
+        "foods": 65611,
+        "servings": 65946,
+        "nutrient_rows": 662931,
+        "with_barcode": 50006,
+        "servings_unknown_grams": 6814
+      },
+      "db_bytes": 57847808,
+      "db_mb": 57.85,
+      "db_gzip_mb": 12.82,
+      "tables_mb": {
+        "food_nutrient": 30.08,
+        "food": 15.18,
+        "serving": 3.78,
+        "idx_serving_food": 1.89,
+        "sqlite_autoindex_food_1": 1.88,
+        "idx_food_source_ref": 1.88,
+        "food_fts_data": 1.33,
+        "idx_food_barcode": 1.15,
+        "food_fts_docsize": 0.65,
+        "sqlite_stat1": 0.0,
+        "sqlite_schema": 0.0,
+        "sqlite_autoindex_nutrient_1": 0.0,
+        "sqlite_autoindex_catalog_meta_1": 0.0,
+        "nutrient": 0.0,
+        "food_fts_idx": 0.0,
+        "food_fts_config": 0.0,
+        "catalog_meta": 0.0
+      },
+      "latency_ms": {
+        "chicken breast": 0.619,
+        "egg": 0.412,
+        "eggs": 0.377,
+        "oatmeal": 2.993,
+        "oats": 2.9,
+        "greek yogurt": 3.113,
+        "fairlife": 3.159,
+        "protein shake": 3.386,
+        "coca-cola": 3.296,
+        "coke zero": 0.32,
+        "tortilla": 7.774,
+        "corn tortilla": 3.471,
+        "flour tortilla": 3.369,
+        "avocado": 0.038,
+        "rice": 5.419,
+        "ground beef": 0.684,
+        "ribeye": 0.048,
+        "whey protein": 0.363,
+        "banana": 0.036
+      },
+      "latency_median_ms": 2.9,
+      "latency_p95_ms": 7.774,
+      "build_seconds": 5.0
+    },
+    "C_large_branded": {
+      "branded_count": 250000,
+      "counts": {
+        "foods": 265611,
+        "servings": 245999,
+        "nutrient_rows": 2662411,
+        "with_barcode": 250006,
+        "servings_unknown_grams": 34033
+      },
+      "db_bytes": 236748800,
+      "db_mb": 236.75,
+      "db_gzip_mb": 52.76,
+      "tables_mb": {
+        "food_nutrient": 121.16,
+        "food": 64.46,
+        "serving": 14.18,
+        "sqlite_autoindex_food_1": 7.74,
+        "idx_food_source_ref": 7.74,
+        "idx_serving_food": 7.16,
+        "food_fts_data": 5.84,
+        "idx_food_barcode": 5.77,
+        "food_fts_docsize": 2.66,
+        "food_fts_idx": 0.01,
+        "sqlite_stat1": 0.0,
+        "sqlite_schema": 0.0,
+        "sqlite_autoindex_nutrient_1": 0.0,
+        "sqlite_autoindex_catalog_meta_1": 0.0,
+        "nutrient": 0.0,
+        "food_fts_config": 0.0,
+        "catalog_meta": 0.0
+      },
+      "latency_ms": {
+        "chicken breast": 0.846,
+        "egg": 0.385,
+        "eggs": 0.411,
+        "oatmeal": 14.704,
+        "oats": 15.072,
+        "greek yogurt": 16.704,
+        "fairlife": 18.109,
+        "protein shake": 17.008,
+        "coca-cola": 18.4,
+        "coke zero": 1.322,
+        "tortilla": 39.724,
+        "corn tortilla": 18.962,
+        "flour tortilla": 18.206,
+        "avocado": 0.042,
+        "rice": 17.394,
+        "ground beef": 1.325,
+        "ribeye": 0.058,
+        "whey protein": 1.572,
+        "banana": 0.041
+      },
+      "latency_median_ms": 14.704,
+      "latency_p95_ms": 39.724,
+      "build_seconds": 27.1
+    },
+    "D_full_branded_scaled": {
+      "branded_count": 600000,
+      "counts": {
+        "foods": 615611,
+        "servings": 561160,
+        "nutrient_rows": 6161844,
+        "with_barcode": 600006,
+        "servings_unknown_grams": 81127
+      },
+      "db_bytes": 549830656,
+      "db_mb": 549.83,
+      "db_gzip_mb": 122.41,
+      "tables_mb": {
+        "food_nutrient": 280.56,
+        "food": 150.67,
+        "serving": 32.38,
+        "sqlite_autoindex_food_1": 17.99,
+        "idx_food_source_ref": 17.99,
+        "idx_serving_food": 16.39,
+        "idx_food_barcode": 13.88,
+        "food_fts_data": 13.75,
+        "food_fts_docsize": 6.18,
+        "food_fts_idx": 0.01,
+        "sqlite_stat1": 0.0,
+        "sqlite_schema": 0.0,
+        "sqlite_autoindex_nutrient_1": 0.0,
+        "sqlite_autoindex_catalog_meta_1": 0.0,
+        "nutrient": 0.0,
+        "food_fts_config": 0.0,
+        "catalog_meta": 0.0
+      },
+      "latency_ms": {
+        "chicken breast": 1.225,
+        "egg": 0.412,
+        "eggs": 0.416,
+        "oatmeal": 35.505,
+        "oats": 34.994,
+        "greek yogurt": 39.628,
+        "fairlife": 41.723,
+        "protein shake": 40.112,
+        "coca-cola": 44.57,
+        "coke zero": 3.105,
+        "tortilla": 94.268,
+        "corn tortilla": 44.244,
+        "flour tortilla": 42.545,
+        "avocado": 0.053,
+        "rice": 38.358,
+        "ground beef": 2.417,
+        "ribeye": 0.074,
+        "whey protein": 3.71,
+        "banana": 0.054
+      },
+      "latency_median_ms": 34.994,
+      "latency_p95_ms": 94.268,
+      "build_seconds": 60.6
+    }
+  },
+  "search_quality": {
+    "chicken breast": {
+      "expected_id": "usda:sr_legacy:171077",
+      "results_before_dedup": 25,
+      "results_after_dedup": 25,
+      "duplicates_removed": 0,
+      "generic_in_top10": 10,
+      "target_rank_in_top25": null,
+      "target_rank_deep": 203,
+      "latency_ms": 0.835,
+      "top5": [
+        {
+          "name": "Chicken, breast, frozen",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 19.75
+        },
+        {
+          "name": "Chicken, breast, frozen",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 19.75
+        },
+        {
+          "name": "Chicken, breast, unprepared",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 19.35
+        },
+        {
+          "name": "Chicken, breast, raw",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 19.35
+        },
+        {
+          "name": "Chicken, breast, unprepared",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 19.35
+        }
+      ]
+    },
+    "egg": {
+      "expected_id": "usda:sr_legacy:173424",
+      "results_before_dedup": 25,
+      "results_after_dedup": 25,
+      "duplicates_removed": 0,
+      "generic_in_top10": 10,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 0.428,
+      "top5": [
+        {
+          "name": "Egg, whole, raw, fresh",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 15.34
+        },
+        {
+          "name": "Pasta, egg noodles, frozen",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 13.24
+        },
+        {
+          "name": "Pasta, egg noodles, dried",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 13.24
+        },
+        {
+          "name": "Pasta, egg noodles, dried",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 13.24
+        },
+        {
+          "name": "Pasta, egg noodles, raw",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 13.24
+        }
+      ]
+    },
+    "eggs": {
+      "expected_id": "usda:sr_legacy:173424",
+      "results_before_dedup": 25,
+      "results_after_dedup": 25,
+      "duplicates_removed": 0,
+      "generic_in_top10": 10,
+      "target_rank_in_top25": 5,
+      "target_rank_deep": 5,
+      "latency_ms": 0.409,
+      "top5": [
+        {
+          "name": "Pasta, egg noodles, frozen",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 13.24
+        },
+        {
+          "name": "Pasta, egg noodles, dried",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 13.24
+        },
+        {
+          "name": "Pasta, egg noodles, dried",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 13.24
+        },
+        {
+          "name": "Pasta, egg noodles, raw",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 13.24
+        },
+        {
+          "name": "Egg, whole, raw, fresh",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 12.84
+        }
+      ]
+    },
+    "oatmeal": {
+      "expected_id": "usda:fndds:2262079",
+      "results_before_dedup": 25,
+      "results_after_dedup": 19,
+      "duplicates_removed": 6,
+      "generic_in_top10": 1,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 15.142,
+      "top5": [
+        {
+          "name": "Oatmeal, cooked, regular, made with water, no fat added",
+          "brand": null,
+          "source": "usda_fndds",
+          "score": 9.21
+        },
+        {
+          "name": "PepsiCo, Oatmeal, Unsweetened",
+          "brand": "PepsiCo",
+          "source": "usda_branded",
+          "score": 6.59
+        },
+        {
+          "name": "Unilever, Oatmeal, Unsweetened",
+          "brand": "Unilever",
+          "source": "usda_branded",
+          "score": 6.59
+        },
+        {
+          "name": "Kroger, Oatmeal, Vanilla",
+          "brand": "Kroger",
+          "source": "usda_branded",
+          "score": 6.59
+        },
+        {
+          "name": "Nestle, Oatmeal, Light",
+          "brand": "Nestle",
+          "source": "usda_branded",
+          "score": 6.59
+        }
+      ]
+    },
+    "oats": {
+      "expected_id": "usda:sr_legacy:169705",
+      "results_before_dedup": 25,
+      "results_after_dedup": 20,
+      "duplicates_removed": 5,
+      "generic_in_top10": 2,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 15.025,
+      "top5": [
+        {
+          "name": "Oats, raw",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 11.33
+        },
+        {
+          "name": "Oatmeal, cooked, regular, made with water, no fat added",
+          "brand": null,
+          "source": "usda_fndds",
+          "score": 6.71
+        },
+        {
+          "name": "PepsiCo, Oatmeal, Unsweetened",
+          "brand": "PepsiCo",
+          "source": "usda_branded",
+          "score": 6.59
+        },
+        {
+          "name": "Unilever, Oatmeal, Unsweetened",
+          "brand": "Unilever",
+          "source": "usda_branded",
+          "score": 6.59
+        },
+        {
+          "name": "Kroger, Oatmeal, Vanilla",
+          "brand": "Kroger",
+          "source": "usda_branded",
+          "score": 6.59
+        }
+      ]
+    },
+    "greek yogurt": {
+      "expected_id": "usda:sr_legacy:170890",
+      "results_before_dedup": 25,
+      "results_after_dedup": 5,
+      "duplicates_removed": 20,
+      "generic_in_top10": 1,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 16.571,
+      "top5": [
+        {
+          "name": "Yogurt, Greek, plain, nonfat",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 12.66
+        },
+        {
+          "name": "PepsiCo, Greek Yogurt, Creamy",
+          "brand": "PepsiCo",
+          "source": "usda_branded",
+          "score": 10.53
+        },
+        {
+          "name": "Nestle, Greek Yogurt, Cinnamon",
+          "brand": "Nestle",
+          "source": "usda_branded",
+          "score": 10.53
+        },
+        {
+          "name": "Kroger, Greek Yogurt, Creamy",
+          "brand": "Kroger",
+          "source": "usda_branded",
+          "score": 10.53
+        },
+        {
+          "name": "Unilever, Greek Yogurt, Cinnamon",
+          "brand": "Unilever",
+          "source": "usda_branded",
+          "score": 10.53
+        }
+      ]
+    },
+    "fairlife": {
+      "expected_id": "usda:branded:2032443",
+      "results_before_dedup": 25,
+      "results_after_dedup": 11,
+      "duplicates_removed": 14,
+      "generic_in_top10": 0,
+      "target_rank_in_top25": null,
+      "target_rank_deep": null,
+      "latency_ms": 17.72,
+      "top5": [
+        {
+          "name": "Fairlife, LLC, Soup, Organic",
+          "brand": "Fairlife, LLC",
+          "source": "usda_branded",
+          "score": 9.63
+        },
+        {
+          "name": "Fairlife, LLC, Cereal, Unsweetened",
+          "brand": "Fairlife, LLC",
+          "source": "usda_branded",
+          "score": 9.63
+        },
+        {
+          "name": "Fairlife, LLC, Pretzels, Light",
+          "brand": "Fairlife, LLC",
+          "source": "usda_branded",
+          "score": 9.63
+        },
+        {
+          "name": "Fairlife, LLC, Brownies, Strawberry",
+          "brand": "Fairlife, LLC",
+          "source": "usda_branded",
+          "score": 9.63
+        },
+        {
+          "name": "Fairlife, LLC, Crackers, Cinnamon",
+          "brand": "Fairlife, LLC",
+          "source": "usda_branded",
+          "score": 9.63
+        }
+      ]
+    },
+    "protein shake": {
+      "expected_id": null,
+      "results_before_dedup": 25,
+      "results_after_dedup": 4,
+      "duplicates_removed": 21,
+      "generic_in_top10": 0,
+      "target_rank_in_top25": null,
+      "target_rank_deep": null,
+      "latency_ms": 17.873,
+      "top5": [
+        {
+          "name": "Unilever, Protein Shake, Strawberry",
+          "brand": "Unilever",
+          "source": "usda_branded",
+          "score": 9.65
+        },
+        {
+          "name": "Kroger, Protein Shake, Strawberry",
+          "brand": "Kroger",
+          "source": "usda_branded",
+          "score": 9.65
+        },
+        {
+          "name": "Nestle, Protein Shake, Cinnamon",
+          "brand": "Nestle",
+          "source": "usda_branded",
+          "score": 9.65
+        },
+        {
+          "name": "PepsiCo, Protein Shake, Cinnamon",
+          "brand": "PepsiCo",
+          "source": "usda_branded",
+          "score": 9.65
+        }
+      ]
+    },
+    "coca-cola": {
+      "expected_id": "usda:branded:2100221",
+      "results_before_dedup": 25,
+      "results_after_dedup": 3,
+      "duplicates_removed": 22,
+      "generic_in_top10": 0,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 19.009,
+      "top5": [
+        {
+          "name": "Coca-Cola, Classic",
+          "brand": "The Coca-Cola Company",
+          "source": "usda_branded",
+          "score": 14.45
+        },
+        {
+          "name": "Coca-Cola, Coke Zero Sugar",
+          "brand": "The Coca-Cola Company",
+          "source": "usda_branded",
+          "score": 13.8
+        },
+        {
+          "name": "The Coca-Cola Company, Salsa, Unsweetened",
+          "brand": "The Coca-Cola Company",
+          "source": "usda_branded",
+          "score": 11.01
+        }
+      ]
+    },
+    "coke zero": {
+      "expected_id": "usda:branded:2100222",
+      "results_before_dedup": 1,
+      "results_after_dedup": 1,
+      "duplicates_removed": 0,
+      "generic_in_top10": 0,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 1.321,
+      "top5": [
+        {
+          "name": "Coca-Cola, Coke Zero Sugar",
+          "brand": "The Coca-Cola Company",
+          "source": "usda_branded",
+          "score": 16.72
+        }
+      ]
+    },
+    "tortilla": {
+      "expected_id": null,
+      "results_before_dedup": 25,
+      "results_after_dedup": 13,
+      "duplicates_removed": 12,
+      "generic_in_top10": 2,
+      "target_rank_in_top25": null,
+      "target_rank_deep": null,
+      "latency_ms": 43.038,
+      "top5": [
+        {
+          "name": "Tortillas, ready-to-bake or -fry, corn",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 8.67
+        },
+        {
+          "name": "Tortillas, ready-to-bake or -fry, flour, refrigerated",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 8.54
+        },
+        {
+          "name": "Unilever, Tortilla Chips, Organic",
+          "brand": "Unilever",
+          "source": "usda_branded",
+          "score": 4.87
+        },
+        {
+          "name": "Unilever, Corn Tortillas, Honey",
+          "brand": "Unilever",
+          "source": "usda_branded",
+          "score": 4.87
+        },
+        {
+          "name": "Kroger, Tortilla Chips, Organic",
+          "brand": "Kroger",
+          "source": "usda_branded",
+          "score": 4.87
+        }
+      ]
+    },
+    "corn tortilla": {
+      "expected_id": "usda:sr_legacy:171705",
+      "results_before_dedup": 25,
+      "results_after_dedup": 5,
+      "duplicates_removed": 20,
+      "generic_in_top10": 1,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 19.508,
+      "top5": [
+        {
+          "name": "Tortillas, ready-to-bake or -fry, corn",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 9.96
+        },
+        {
+          "name": "Unilever, Corn Tortillas, Honey",
+          "brand": "Unilever",
+          "source": "usda_branded",
+          "score": 9.09
+        },
+        {
+          "name": "PepsiCo, Corn Tortillas, Unsweetened",
+          "brand": "PepsiCo",
+          "source": "usda_branded",
+          "score": 9.09
+        },
+        {
+          "name": "Nestle, Corn Tortillas, Cinnamon",
+          "brand": "Nestle",
+          "source": "usda_branded",
+          "score": 9.09
+        },
+        {
+          "name": "Kroger, Corn Tortillas, Unsweetened",
+          "brand": "Kroger",
+          "source": "usda_branded",
+          "score": 9.09
+        }
+      ]
+    },
+    "flour tortilla": {
+      "expected_id": "usda:sr_legacy:171706",
+      "results_before_dedup": 25,
+      "results_after_dedup": 5,
+      "duplicates_removed": 20,
+      "generic_in_top10": 1,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 19.228,
+      "top5": [
+        {
+          "name": "Tortillas, ready-to-bake or -fry, flour, refrigerated",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 9.68
+        },
+        {
+          "name": "Unilever, Flour Tortillas, Strawberry",
+          "brand": "Unilever",
+          "source": "usda_branded",
+          "score": 9.13
+        },
+        {
+          "name": "Nestle, Flour Tortillas, Organic",
+          "brand": "Nestle",
+          "source": "usda_branded",
+          "score": 9.13
+        },
+        {
+          "name": "Kroger, Flour Tortillas, Organic",
+          "brand": "Kroger",
+          "source": "usda_branded",
+          "score": 9.13
+        },
+        {
+          "name": "PepsiCo, Flour Tortillas, Honey",
+          "brand": "PepsiCo",
+          "source": "usda_branded",
+          "score": 9.13
+        }
+      ]
+    },
+    "avocado": {
+      "expected_id": "usda:sr_legacy:171706b",
+      "results_before_dedup": 1,
+      "results_after_dedup": 1,
+      "duplicates_removed": 0,
+      "generic_in_top10": 1,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 0.041,
+      "top5": [
+        {
+          "name": "Avocados, raw, all commercial varieties",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 20.61
+        }
+      ]
+    },
+    "rice": {
+      "expected_id": "usda:sr_legacy:169756",
+      "results_before_dedup": 25,
+      "results_after_dedup": 25,
+      "duplicates_removed": 0,
+      "generic_in_top10": 10,
+      "target_rank_in_top25": null,
+      "target_rank_deep": null,
+      "latency_ms": 17.841,
+      "top5": [
+        {
+          "name": "Rice, wild, frozen",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 11.12
+        },
+        {
+          "name": "Rice, wild, canned",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 11.12
+        },
+        {
+          "name": "Rice, brown, unprepared",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 11.12
+        },
+        {
+          "name": "Rice, wild, raw",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 11.12
+        },
+        {
+          "name": "Rice, wild, raw",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 11.12
+        }
+      ]
+    },
+    "ground beef": {
+      "expected_id": "usda:sr_legacy:174032",
+      "results_before_dedup": 25,
+      "results_after_dedup": 25,
+      "duplicates_removed": 0,
+      "generic_in_top10": 10,
+      "target_rank_in_top25": null,
+      "target_rank_deep": 132,
+      "latency_ms": 1.308,
+      "top5": [
+        {
+          "name": "Beef, ground, dried",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 17.47
+        },
+        {
+          "name": "Beef, ground, raw",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 17.47
+        },
+        {
+          "name": "Beef, ground, raw",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 17.47
+        },
+        {
+          "name": "Beef, ground, dried",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 17.07
+        },
+        {
+          "name": "Beef, ground, dried",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 17.07
+        }
+      ]
+    },
+    "ribeye": {
+      "expected_id": "usda:sr_legacy:168608",
+      "results_before_dedup": 1,
+      "results_after_dedup": 1,
+      "duplicates_removed": 0,
+      "generic_in_top10": 1,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 0.059,
+      "top5": [
+        {
+          "name": "Beef, rib eye steak, boneless, lip-off, separable lean only, raw",
+          "brand": null,
+          "source": "usda_sr_legacy",
+          "score": 21.22
+        }
+      ]
+    },
+    "whey protein": {
+      "expected_id": "usda:branded:2455001",
+      "results_before_dedup": 1,
+      "results_after_dedup": 1,
+      "duplicates_removed": 0,
+      "generic_in_top10": 0,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 1.588,
+      "top5": [
+        {
+          "name": "Optimum Nutrition, Gold Standard 100% Whey Protein Powder, Vanilla",
+          "brand": "Glanbia Performance Nutrition",
+          "source": "usda_branded",
+          "score": 14.73
+        }
+      ]
+    },
+    "banana": {
+      "expected_id": "usda:foundation:747997",
+      "results_before_dedup": 1,
+      "results_after_dedup": 1,
+      "duplicates_removed": 0,
+      "generic_in_top10": 1,
+      "target_rank_in_top25": 1,
+      "target_rank_deep": 1,
+      "latency_ms": 0.042,
+      "top5": [
+        {
+          "name": "Bananas, ripe and slightly ripe, raw",
+          "brand": null,
+          "source": "usda_foundation",
+          "score": 20.21
+        }
+      ]
+    }
+  }
+}

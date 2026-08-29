@@ -1,0 +1,130 @@
+{
+  "sqlite_version": "3.45.1",
+  "data_source": "SYNTHETIC FDC-shaped corpus (corpus.py)",
+  "tokenizers": {
+    "unicode61": {
+      "tokenizer": "unicode61 remove_diacritics 2",
+      "ranks": {
+        "chicken breast": null,
+        "egg": 1,
+        "eggs": null,
+        "oatmeal": 1,
+        "oats": 1,
+        "greek yogurt": 1,
+        "fairlife": null,
+        "coca-cola": 1,
+        "coke zero": 1,
+        "corn tortilla": 1,
+        "flour tortilla": 1,
+        "avocado": 1,
+        "rice": null,
+        "ground beef": null,
+        "ribeye": null,
+        "whey protein": 1,
+        "banana": null,
+        "bananas": null,
+        "avocados": 1
+      },
+      "found": 11,
+      "of": 19,
+      "in_top3": 11
+    },
+    "porter_unicode61": {
+      "tokenizer": "porter unicode61 remove_diacritics 2",
+      "ranks": {
+        "chicken breast": null,
+        "egg": 1,
+        "eggs": 5,
+        "oatmeal": 1,
+        "oats": 1,
+        "greek yogurt": 1,
+        "fairlife": null,
+        "coca-cola": 1,
+        "coke zero": 1,
+        "corn tortilla": 1,
+        "flour tortilla": 1,
+        "avocado": 1,
+        "rice": null,
+        "ground beef": null,
+        "ribeye": null,
+        "whey protein": 1,
+        "banana": null,
+        "bananas": null,
+        "avocados": 1
+      },
+      "found": 12,
+      "of": 19,
+      "in_top3": 11
+    }
+  },
+  "quality_weight": {
+    "0.0": {
+      "mean_generic_share_top10": 0.517,
+      "median_target_rank": 1.0,
+      "targets_found": 10
+    },
+    "2.0": {
+      "mean_generic_share_top10": 0.522,
+      "median_target_rank": 1,
+      "targets_found": 11
+    },
+    "4.0": {
+      "mean_generic_share_top10": 0.533,
+      "median_target_rank": 1.0,
+      "targets_found": 12
+    },
+    "8.0": {
+      "mean_generic_share_top10": 0.533,
+      "median_target_rank": 1.0,
+      "targets_found": 12
+    },
+    "16.0": {
+      "mean_generic_share_top10": 0.533,
+      "median_target_rank": 1.0,
+      "targets_found": 12
+    }
+  },
+  "fts4": {
+    "bm25_available": false,
+    "bm25_error": "unable to use function bm25 in the requested context",
+    "match_works": true,
+    "matchinfo_available": true
+  },
+  "scaling": {
+    "0": {
+      "foods": 15611,
+      "nutrient_rows": 164005,
+      "db_mb": 13.25,
+      "median_latency_ms": 0.047,
+      "max_latency_ms": 2.777
+    },
+    "50000": {
+      "foods": 65611,
+      "nutrient_rows": 662931,
+      "db_mb": 57.85,
+      "median_latency_ms": 3.225,
+      "max_latency_ms": 7.804
+    },
+    "150000": {
+      "foods": 165611,
+      "nutrient_rows": 1662132,
+      "db_mb": 147.26,
+      "median_latency_ms": 9.944,
+      "max_latency_ms": 26.215
+    },
+    "300000": {
+      "foods": 315611,
+      "nutrient_rows": 3161653,
+      "db_mb": 281.42,
+      "median_latency_ms": 20.122,
+      "max_latency_ms": 52.174
+    },
+    "600000": {
+      "foods": 615611,
+      "nutrient_rows": 6161844,
+      "db_mb": 549.83,
+      "median_latency_ms": 39.718,
+      "max_latency_ms": 100.447
+    }
+  }
+}

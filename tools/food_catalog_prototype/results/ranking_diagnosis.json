@@ -1,0 +1,87 @@
+{
+  "data_source": "SYNTHETIC FDC-shaped corpus (corpus.py)",
+  "bm25_spread": {
+    "query": "greek yogurt",
+    "n": 200,
+    "min_bm25": 7.682,
+    "max_bm25": 9.126,
+    "spread": 1.444,
+    "note": "A prior of 4.0 added to a score whose spread is far larger cannot reorder the list; the tiered ranking fixes this."
+  },
+  "bananas": {
+    "anchor_search_name": null,
+    "total_matches_for_bananas": 1,
+    "anchor_present_in_match_set": false,
+    "rank_additive_top200": null,
+    "rank_tiered_top200": null
+  },
+  "ranking_comparison": {
+    "additive": {
+      "ranks": {
+        "chicken breast": null,
+        "egg": 5,
+        "eggs": 5,
+        "oatmeal": 1,
+        "oats": 1,
+        "greek yogurt": 1,
+        "fairlife": null,
+        "coca-cola": 1,
+        "coke zero": 1,
+        "corn tortilla": 1,
+        "flour tortilla": 1,
+        "avocado": 1,
+        "rice": null,
+        "ground beef": null,
+        "ribeye": 1,
+        "whey protein": 1,
+        "banana": null,
+        "bananas": null,
+        "avocados": 1
+      },
+      "found": 13,
+      "of": 19,
+      "in_top3": 11,
+      "median_rank": 1,
+      "mean_generic_share_top10": 0.558
+    },
+    "tiered": {
+      "ranks": {
+        "chicken breast": null,
+        "egg": 1,
+        "eggs": 1,
+        "oatmeal": 1,
+        "oats": 1,
+        "greek yogurt": null,
+        "fairlife": null,
+        "coca-cola": 1,
+        "coke zero": 1,
+        "corn tortilla": null,
+        "flour tortilla": null,
+        "avocado": 1,
+        "rice": null,
+        "ground beef": null,
+        "ribeye": 1,
+        "whey protein": 1,
+        "banana": null,
+        "bananas": null,
+        "avocados": 1
+      },
+      "found": 10,
+      "of": 19,
+      "in_top3": 10,
+      "median_rank": 1.0,
+      "mean_generic_share_top10": 0.542
+    }
+  },
+  "alias": {
+    "matches_without_alias": false,
+    "rank_with_alias": 1,
+    "aliases_used": {
+      "ribeye": "rib eye",
+      "porkchop": "pork chop",
+      "cheeseburger": "cheese burger",
+      "eggwhite": "egg white",
+      "peanutbutter": "peanut butter"
+    }
+  }
+}

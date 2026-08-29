@@ -1,0 +1,16 @@
+# Generated catalogue databases and scratch build directories.
+# These are rebuildable from the scripts and would otherwise add hundreds of
+# megabytes to the repository. Only the small JSON/Markdown results are kept.
+*.db
+*.db.gz
+*.sqlite
+_work*/
+results/_*.db
+
+# Raw USDA bulk downloads, if a future run has network access to fetch them.
+# The Branded CSV alone is ~2.9 GB unzipped and must never be committed.
+fdc_source/
+*.csv
+*.zip
+__pycache__/
+*.pyc
