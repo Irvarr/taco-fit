@@ -226,35 +226,73 @@ class _LogMealScreenState extends State<LogMealScreen> {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              '${_results.length} food${_results.length == 1 ? '' : 's'}',
-              style: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFFAEAEB2),
-                fontWeight: FontWeight.w500,
+        if (FoodDataLoader.isLoaded)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                '${_results.length} food${_results.length == 1 ? '' : 's'}',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFFAEAEB2),
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
-        ),
         Expanded(
-          child: _results.isEmpty
-              ? _buildNoResults()
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  itemCount: _results.length,
-                  itemBuilder: (context, index) => _FoodResultTile(
-                    food: _results[index],
-                    onTap: () => _onFoodSelected(_results[index]),
-                  ),
-                ),
+          child: !FoodDataLoader.isLoaded
+              ? _buildFoodDataUnavailable()
+              : _results.isEmpty
+                  ? _buildNoResults()
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      itemCount: _results.length,
+                      itemBuilder: (context, index) => _FoodResultTile(
+                        food: _results[index],
+                        onTap: () => _onFoodSelected(_results[index]),
+                      ),
+                    ),
         ),
       ],
+    );
+  }
+
+  /// Shown when the bundled food database failed to load at startup. This is a
+  /// degraded state, not an empty search: the rest of the app still works, so
+  /// say what actually happened rather than implying the search found nothing.
+  Widget _buildFoodDataUnavailable() {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.cloud_off_rounded, size: 40, color: Color(0xFFAEAEB2)),
+            SizedBox(height: 12),
+            Text(
+              'Food database unavailable',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF1C1C1E),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 6),
+            Text(
+              'Food data could not be loaded, so searching is unavailable. '
+              'Your existing log and goals are unaffected. Restarting the app '
+              'may fix this.',
+              style: TextStyle(fontSize: 13, color: Color(0xFF8A8A8E)),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
     );
   }
 

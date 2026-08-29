@@ -9,9 +9,11 @@
 
 import 'package:hive/hive.dart';
 
+import '../database/hive_type_ids.dart';
+
 part 'user_goals.g.dart';
 
-@HiveType(typeId: 1)
+@HiveType(typeId: HiveTypeIds.userGoals)
 class UserGoals extends HiveObject {
   // ─── Goal mode ────────────────────────────────────────────────────────────
   static const String modeGrams = 'grams';

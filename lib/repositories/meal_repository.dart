@@ -4,34 +4,58 @@
 // Providers call this — they never import HiveSetup directly.
 //
 // This is the seam that makes cloud sync possible later.
-// To add Firebase: create a FirebaseMealRepository that implements the same
-// public interface, and swap it in via dependency injection in main.dart.
+// To add a remote backend: create a repository that implements the same
+// public interface, and swap it in via dependency injection at startup.
 // Zero provider or screen changes required.
+//
+// Date handling: every day-scoped query keys off MealEntry.diaryDate, the
+// stored calendar day, never off a timezone-derived timestamp. See
+// lib/core/diary_date.dart.
 
+import '../core/diary_date.dart';
 import '../database/hive_setup.dart';
 import '../models/meal_entry.dart';
 
 class MealRepository {
   // ─── Write ──────────────────────────────────────────────────────────────
 
-  /// Persist a new meal entry. Key is the entry's UUID.
+  /// Persist a new meal entry. Key is the entry's stable record ID.
   Future<void> addMeal(MealEntry entry) async {
     await HiveSetup.mealsBox.put(entry.id, entry);
   }
 
-  /// Delete a single meal entry by its UUID.
+  /// Replace an existing meal entry with an edited copy.
+  ///
+  /// Immutable replacement: [updated] must be a copyWith-derived entry that
+  /// keeps the original [MealEntry.id], because that ID is the storage key.
+  /// Throws StateError if no entry with that ID exists, since silently
+  /// inserting a "new" record under an edit call would hide a real bug.
+  ///
+  /// The edit UI is not built yet; this is the persistence seam it will use.
+  Future<void> updateMeal(MealEntry updated) async {
+    final box = HiveSetup.mealsBox;
+    if (!box.containsKey(updated.id)) {
+      throw StateError(
+        'Cannot update meal ${updated.id}: no entry with that ID exists.',
+      );
+    }
+    await box.put(updated.id, updated);
+  }
+
+  /// Delete a single meal entry by its record ID.
   Future<void> deleteMeal(String id) async {
     await HiveSetup.mealsBox.delete(id);
   }
 
   // ─── Read ───────────────────────────────────────────────────────────────
 
-  /// All meals for a specific calendar date, sorted oldest → newest.
-  /// Date comparison is local-time only — no UTC conversion.
-  List<MealEntry> getMealsForDate(DateTime date) {
-    final target = _stripTime(date);
+  /// A single entry by record ID, or null if it does not exist.
+  MealEntry? getMealById(String id) => HiveSetup.mealsBox.get(id);
+
+  /// All meals for a diary date, sorted oldest → newest by log time.
+  List<MealEntry> getMealsForDate(DiaryDate date) {
     return HiveSetup.mealsBox.values
-        .where((entry) => _stripTime(entry.loggedAt) == target)
+        .where((entry) => entry.diaryDate == date)
         .toList()
       ..sort((a, b) => a.loggedAt.compareTo(b.loggedAt));
   }
@@ -43,22 +67,14 @@ class MealRepository {
       ..sort((a, b) => b.loggedAt.compareTo(a.loggedAt));
   }
 
-  /// Meals grouped by calendar date (date-only key, no time component).
-  /// Returns a LinkedHashMap sorted newest date first.
-  Map<DateTime, List<MealEntry>> getMealsGroupedByDate() {
+  /// Meals grouped by diary date, newest date first.
+  Map<DiaryDate, List<MealEntry>> getMealsGroupedByDate() {
     final all = getAllMeals(); // already newest-first
-    final Map<DateTime, List<MealEntry>> grouped = {};
+    final grouped = <DiaryDate, List<MealEntry>>{};
 
     for (final entry in all) {
-      final key = _stripTime(entry.loggedAt);
-      grouped.putIfAbsent(key, () => []).add(entry);
+      grouped.putIfAbsent(entry.diaryDate, () => []).add(entry);
     }
     return grouped;
   }
-
-  // ─── Helpers ─────────────────────────────────────────────────────────────
-
-  /// Returns a DateTime with only year/month/day — used as a map key.
-  static DateTime _stripTime(DateTime dt) =>
-      DateTime(dt.year, dt.month, dt.day);
 }

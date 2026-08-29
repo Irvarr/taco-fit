@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../core/diary_date.dart';
 import '../models/meal_entry.dart';
 import '../providers/goals_provider.dart';
 import '../providers/meal_log_provider.dart';
@@ -88,7 +89,7 @@ class _DateToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final mealLog = context.watch<MealLogProvider>();
     final activeDay = mealLog.activeDay;
-    final today = _dateOnly(DateTime.now());
+    final today = DiaryDate.today();
     final canGoForward = activeDay.isBefore(today);
 
     return Padding(
@@ -102,9 +103,7 @@ class _DateToggle extends StatelessWidget {
         child: Row(
           children: [
             IconButton(
-              onPressed: () => mealLog.setActiveDay(
-                activeDay.subtract(const Duration(days: 1)),
-              ),
+              onPressed: () => mealLog.setActiveDay(activeDay.previousDay),
               icon: const Icon(Icons.chevron_left_rounded),
               tooltip: 'Previous day',
             ),
@@ -121,7 +120,8 @@ class _DateToggle extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    DateFormat('MMM d, yyyy').format(activeDay),
+                    DateFormat('MMM d, yyyy')
+                        .format(activeDay.toLocalMidnight()),
                     style:
                         const TextStyle(fontSize: 11, color: Color(0xFF8A8A8E)),
                   ),
@@ -130,9 +130,7 @@ class _DateToggle extends StatelessWidget {
             ),
             IconButton(
               onPressed: canGoForward
-                  ? () => mealLog.setActiveDay(
-                        activeDay.add(const Duration(days: 1)),
-                      )
+                  ? () => mealLog.setActiveDay(activeDay.nextDay)
                   : null,
               icon: const Icon(Icons.chevron_right_rounded),
               tooltip: 'Next day',
@@ -147,14 +145,11 @@ class _DateToggle extends StatelessWidget {
     );
   }
 
-  static DateTime _dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
-
-  static String _dateLabel(DateTime dt) {
-    final today = _dateOnly(DateTime.now());
-    final date = _dateOnly(dt);
+  static String _dateLabel(DiaryDate date) {
+    final today = DiaryDate.today();
     if (date == today) return 'Today';
-    if (date == today.subtract(const Duration(days: 1))) return 'Yesterday';
-    return DateFormat('EEEE').format(dt);
+    if (date == today.previousDay) return 'Yesterday';
+    return DateFormat('EEEE').format(date.toLocalMidnight());
   }
 }
 

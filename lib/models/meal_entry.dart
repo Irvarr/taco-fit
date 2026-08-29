@@ -4,11 +4,27 @@
 // It is a snapshot — macros are pre-calculated and stored at log time.
 // This means past entries are never affected by future edits to foods.json.
 //
+// EDIT SEMANTICS: IMMUTABLE REPLACEMENT
+// =====================================
+// Every field is final and this class deliberately does NOT extend HiveObject,
+// so the inherited `.save()` mutation path does not exist. To change an entry,
+// build a new one with [copyWith] (which preserves [id]) and hand it to
+// MealRepository.updateMeal, which replaces the stored value under the same
+// key. Rationale and alternatives considered: docs/persistence_policy.md.
+//
+// TIME FIELDS: see lib/core/diary_date.dart for the full contract.
+//   loggedAt      — event timestamp: the instant the entry was created.
+//   updatedAt     — event timestamp: the instant it was last edited, or null.
+//   diaryDateIso  — diary date: which calendar day the food counts towards.
+//
 // ⚠️  After editing this file, regenerate the adapter:
-//     flutter pub run build_runner build --delete-conflicting-outputs
+//     dart run build_runner build --delete-conflicting-outputs
 
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
+
+import '../core/diary_date.dart';
+import '../database/hive_type_ids.dart';
 
 part 'meal_entry.g.dart';
 
@@ -52,9 +68,10 @@ class MealCategory {
   }
 }
 
-@HiveType(typeId: 0)
-class MealEntry extends HiveObject {
-  /// Unique ID generated with the `uuid` package at log time.
+@HiveType(typeId: HiveTypeIds.mealEntry)
+class MealEntry {
+  /// Stable record ID. Generated once via Ids.newId() and never changed,
+  /// including across edits, export and restore.
   @HiveField(0)
   final String id;
 
@@ -87,7 +104,9 @@ class MealEntry extends HiveObject {
   @HiveField(8)
   final String processingLevel;
 
-  /// When the meal was logged. Used to scope "today's" meals by date.
+  /// Event timestamp: the instant this entry was created.
+  ///
+  /// This is *not* what decides the diary day — see [diaryDate].
   @HiveField(9)
   final DateTime loggedAt;
 
@@ -95,7 +114,19 @@ class MealEntry extends HiveObject {
   @HiveField(10)
   final String? category;
 
-  MealEntry({
+  /// Diary date in canonical ISO 'YYYY-MM-DD' form.
+  ///
+  /// Nullable because entries written before this field existed do not carry
+  /// it. Read through [diaryDate], never directly, so the legacy fallback and
+  /// the malformed-value guard always apply.
+  @HiveField(11)
+  final String? diaryDateIso;
+
+  /// Event timestamp of the last edit, or null if never edited.
+  @HiveField(12)
+  final DateTime? updatedAt;
+
+  const MealEntry({
     required this.id,
     required this.foodId,
     required this.foodName,
@@ -107,31 +138,59 @@ class MealEntry extends HiveObject {
     required this.processingLevel,
     required this.loggedAt,
     this.category,
+    this.diaryDateIso,
+    this.updatedAt,
   });
 
-  /// Factory: build a MealEntry from a Food + gram input.
-  /// This is the canonical way to create a log entry.
-  factory MealEntry.fromFood({
-    required String id,
-    required food,  // Food — typed as dynamic to avoid circular import risk
-    required double grams,
+  /// The diary day this entry counts towards.
+  ///
+  /// Falls back to deriving the day from [loggedAt] when [diaryDateIso] is
+  /// absent (an entry written before the field existed) or unparseable
+  /// (corrupted value). The fallback reproduces exactly the behaviour the app
+  /// had before diary dates were stored, so legacy rows keep the same day they
+  /// have always displayed under.
+  DiaryDate get diaryDate =>
+      DiaryDate.tryParse(diaryDateIso) ?? DiaryDate.fromDateTime(loggedAt);
+
+  /// Returns a copy with the given fields replaced, preserving [id].
+  ///
+  /// This is the only sanctioned way to modify a persisted entry. Passing null
+  /// for an optional field leaves the existing value alone rather than
+  /// clearing it; no caller needs to clear these fields, and keeping the rule
+  /// simple avoids a sentinel-value API.
+  MealEntry copyWith({
+    String? foodId,
+    String? foodName,
+    double? grams,
+    double? calories,
+    double? protein,
+    double? carbs,
+    double? fats,
+    String? processingLevel,
+    DateTime? loggedAt,
     String? category,
+    String? diaryDateIso,
+    DateTime? updatedAt,
   }) {
     return MealEntry(
       id: id,
-      foodId: food.id as String,
-      foodName: food.name as String,
-      grams: grams,
-      calories: (food.caloriesPer100g as double) / 100 * grams,
-      protein: (food.proteinPer100g as double) / 100 * grams,
-      carbs: (food.carbsPer100g as double) / 100 * grams,
-      fats: (food.fatsPer100g as double) / 100 * grams,
-      processingLevel: food.processingLevel as String,
-      loggedAt: DateTime.now(),
-      category: category,
+      foodId: foodId ?? this.foodId,
+      foodName: foodName ?? this.foodName,
+      grams: grams ?? this.grams,
+      calories: calories ?? this.calories,
+      protein: protein ?? this.protein,
+      carbs: carbs ?? this.carbs,
+      fats: fats ?? this.fats,
+      processingLevel: processingLevel ?? this.processingLevel,
+      loggedAt: loggedAt ?? this.loggedAt,
+      category: category ?? this.category,
+      diaryDateIso: diaryDateIso ?? this.diaryDateIso,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
   @override
-  String toString() => 'MealEntry($foodName, ${grams}g, ${calories.toStringAsFixed(0)} kcal)';
+  String toString() =>
+      'MealEntry($foodName, ${grams}g, ${calories.toStringAsFixed(0)} kcal, '
+      '${diaryDate.iso})';
 }

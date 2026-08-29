@@ -1,10 +1,10 @@
 // lib/providers/meal_log_provider.dart
 //
 // MealLogProvider is the single source of truth for everything meal-related:
-//   - Today's logged meals
-//   - Today's running macro totals
-//   - The "active day" concept (supports viewing past days in history)
-//   - All meal CRUD (log, delete, re-log)
+//   - The active diary day's logged meals
+//   - That day's running macro totals
+//   - The "active day" concept (supports viewing past days)
+//   - All meal CRUD (log, update, delete, re-log)
 //
 // Screens never touch MealRepository or HiveSetup directly.
 // They call methods here and listen for notifyListeners().
@@ -13,8 +13,9 @@
 // to MealLogProvider and has no other consumers.
 
 import 'package:flutter/foundation.dart';
-import 'package:uuid/uuid.dart';
 
+import '../core/diary_date.dart';
+import '../core/ids.dart';
 import '../models/food.dart';
 import '../models/meal_entry.dart';
 import '../repositories/meal_repository.dart';
@@ -50,30 +51,27 @@ class MacroTotals {
 
 class MealLogProvider extends ChangeNotifier {
   final MealRepository _repository;
-  final Uuid _uuid;
+  final IdGenerator _newId;
 
-  DateTime _activeDay;
+  DiaryDate _activeDay;
   List<MealEntry> _todaysMeals = [];
   MacroTotals _totals = MacroTotals.zero;
 
-  MealLogProvider({
-    MealRepository? repository,
-    Uuid? uuid,
-  })  : _repository = repository ?? MealRepository(),
-        _uuid = uuid ?? const Uuid(),
-        _activeDay = _dateOnly(DateTime.now()) {
+  MealLogProvider({MealRepository? repository, IdGenerator? idGenerator})
+      : _repository = repository ?? MealRepository(),
+        _newId = idGenerator ?? Ids.newId,
+        _activeDay = DiaryDate.today() {
     // Load meals for today immediately on construction.
     _refresh();
   }
 
   // ─── Public getters ───────────────────────────────────────────────────────
 
-  /// The calendar date currently being viewed/logged to.
-  DateTime get activeDay => _activeDay;
+  /// The diary date currently being viewed.
+  DiaryDate get activeDay => _activeDay;
 
-  /// Whether activeDay is today's actual date.
-  bool get isViewingToday =>
-      _activeDay == _dateOnly(DateTime.now());
+  /// Whether activeDay is today's actual calendar date.
+  bool get isViewingToday => _activeDay == DiaryDate.today();
 
   /// Immutable list of meals for the active day, oldest → newest.
   List<MealEntry> get todaysMeals => List.unmodifiable(_todaysMeals);
@@ -92,9 +90,20 @@ class MealLogProvider extends ChangeNotifier {
 
   /// Log a new meal from a [Food] reference, a gram weight, and a category.
   /// This is the primary entry point from the LogMealScreen.
-  Future<void> logMeal(Food food, double grams, {required String category}) async {
+  ///
+  /// [diaryDate] defaults to today, which preserves the app's existing
+  /// behaviour: the Log Food action always writes to the current day, even
+  /// while a past day is on screen. A future phase that lets the user pick the
+  /// target day passes it explicitly instead of changing this default.
+  Future<void> logMeal(
+    Food food,
+    double grams, {
+    required String category,
+    DiaryDate? diaryDate,
+  }) async {
+    final now = DateTime.now();
     final entry = MealEntry(
-      id: _uuid.v4(),
+      id: _newId(),
       foodId: food.id,
       foodName: food.name,
       grams: grams,
@@ -103,11 +112,22 @@ class MealLogProvider extends ChangeNotifier {
       carbs: food.carbsForGrams(grams),
       fats: food.fatsForGrams(grams),
       processingLevel: food.processingLevel,
-      loggedAt: DateTime.now(),
+      loggedAt: now,
       category: category,
+      diaryDateIso: (diaryDate ?? DiaryDate.fromDateTime(now)).iso,
     );
 
     await _repository.addMeal(entry);
+    _refresh();
+  }
+
+  /// Replace an existing entry with an edited copy, stamping [updatedAt].
+  ///
+  /// [updated] must come from MealEntry.copyWith so the record ID is
+  /// preserved. No screen calls this yet; it is the seam a future edit UI
+  /// builds on.
+  Future<void> updateMeal(MealEntry updated) async {
+    await _repository.updateMeal(updated.copyWith(updatedAt: DateTime.now()));
     _refresh();
   }
 
@@ -115,8 +135,10 @@ class MealLogProvider extends ChangeNotifier {
   /// Used by the history screen's re-log button.
   /// Always logs to TODAY regardless of which day the original entry was on.
   Future<void> reLogMeal(MealEntry original) async {
+    final now = DateTime.now();
+    final today = DiaryDate.fromDateTime(now);
     final entry = MealEntry(
-      id: _uuid.v4(),
+      id: _newId(),
       foodId: original.foodId,
       foodName: original.foodName,
       grams: original.grams,
@@ -125,19 +147,20 @@ class MealLogProvider extends ChangeNotifier {
       carbs: original.carbs,
       fats: original.fats,
       processingLevel: original.processingLevel,
-      loggedAt: DateTime.now(), // ← always stamps as now
+      loggedAt: now, // ← always stamps as now
       category: original.category, // preserve original category
+      diaryDateIso: today.iso,
     );
 
     await _repository.addMeal(entry);
 
     // If we were viewing a past day, snap back to today so the user sees
     // their freshly re-logged entry immediately.
-    _activeDay = _dateOnly(DateTime.now());
+    _activeDay = today;
     _refresh();
   }
 
-  /// Delete a meal entry by its UUID.
+  /// Delete a meal entry by its record ID.
   Future<void> deleteMeal(String id) async {
     await _repository.deleteMeal(id);
     _refresh();
@@ -145,31 +168,30 @@ class MealLogProvider extends ChangeNotifier {
 
   // ─── Day navigation ───────────────────────────────────────────────────────
 
-  /// Switch the active day (used by the history screen to preview a past day).
-  void setActiveDay(DateTime day) {
-    final dateOnly = _dateOnly(day);
-    if (dateOnly == _activeDay) return;
-    _activeDay = dateOnly;
+  /// Switch the active diary day (used to preview a past day).
+  void setActiveDay(DiaryDate day) {
+    if (day == _activeDay) return;
+    _activeDay = day;
     _refresh();
   }
 
   /// Snap back to today (e.g. on bottom nav tap to Home).
   void resetToToday() {
-    _activeDay = _dateOnly(DateTime.now());
+    _activeDay = DiaryDate.today();
     _refresh();
   }
 
   // ─── History ─────────────────────────────────────────────────────────────
 
-  /// All meals grouped by date for the HistoryScreen.
+  /// All meals grouped by diary date for the HistoryScreen.
   /// Map is ordered newest date first.
-  Map<DateTime, List<MealEntry>> getHistory() {
+  Map<DiaryDate, List<MealEntry>> getHistory() {
     return _repository.getMealsGroupedByDate();
   }
 
   // ─── Private ─────────────────────────────────────────────────────────────
 
-  /// Reload meals from Hive for the active day and recompute totals.
+  /// Reload meals from storage for the active day and recompute totals.
   void _refresh() {
     _todaysMeals = _repository.getMealsForDate(_activeDay);
     _totals = _computeTotals(_todaysMeals);
@@ -187,15 +209,6 @@ class MealLogProvider extends ChangeNotifier {
       carb += m.carbs;
       fat += m.fats;
     }
-    return MacroTotals(
-      calories: cal,
-      protein: pro,
-      carbs: carb,
-      fats: fat,
-    );
+    return MacroTotals(calories: cal, protein: pro, carbs: carb, fats: fat);
   }
-
-  /// Strip time from a DateTime — used as a consistent date key.
-  static DateTime _dateOnly(DateTime dt) =>
-      DateTime(dt.year, dt.month, dt.day);
 }

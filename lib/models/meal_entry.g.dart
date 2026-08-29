@@ -28,13 +28,15 @@ class MealEntryAdapter extends TypeAdapter<MealEntry> {
       processingLevel: fields[8] as String,
       loggedAt: fields[9] as DateTime,
       category: fields[10] as String?,
+      diaryDateIso: fields[11] as String?,
+      updatedAt: fields[12] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, MealEntry obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(13)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -56,7 +58,11 @@ class MealEntryAdapter extends TypeAdapter<MealEntry> {
       ..writeByte(9)
       ..write(obj.loggedAt)
       ..writeByte(10)
-      ..write(obj.category);
+      ..write(obj.category)
+      ..writeByte(11)
+      ..write(obj.diaryDateIso)
+      ..writeByte(12)
+      ..write(obj.updatedAt);
   }
 
   @override

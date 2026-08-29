@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../core/diary_date.dart';
 import '../models/meal_entry.dart';
 import '../providers/goals_provider.dart';
 import '../providers/meal_log_provider.dart';
@@ -75,7 +76,7 @@ class _EmptyHistory extends StatelessWidget {
 }
 
 class _DayTile extends StatelessWidget {
-  final DateTime date;
+  final DiaryDate date;
   final DayAggregation aggregation;
   final double calorieGoal;
 
@@ -142,13 +143,11 @@ class _DayTile extends StatelessWidget {
     );
   }
 
-  static String _dateLabel(DateTime d) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final dateOnly = DateTime(d.year, d.month, d.day);
-    if (dateOnly == today) return 'Today';
-    if (dateOnly == today.subtract(const Duration(days: 1))) return 'Yesterday';
-    return DateFormat('EEEE, MMM d').format(d);
+  static String _dateLabel(DiaryDate d) {
+    final today = DiaryDate.today();
+    if (d == today) return 'Today';
+    if (d == today.previousDay) return 'Yesterday';
+    return DateFormat('EEEE, MMM d').format(d.toLocalMidnight());
   }
 }
 
