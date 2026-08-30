@@ -34,11 +34,12 @@ retired ID, or a renumbered shipped model.
 
 ### Boxes
 
-| Box        | Contents                          | Key                        |
-| ---------- | --------------------------------- | -------------------------- |
-| `meals`    | `MealEntry` records               | `MealEntry.id` (UUID)      |
-| `goals`    | the single `UserGoals` row        | constant `'goals'`         |
-| `app_meta` | schema version, local profile ID  | constant keys, primitives  |
+| Box              | Contents                            | Key                       |
+| ---------------- | ----------------------------------- | ------------------------- |
+| `meals`          | `MealEntry` records                 | `MealEntry.id` (UUID)     |
+| `goals`          | the single `UserGoals` row          | constant `'goals'`        |
+| `app_meta`       | schema version, local profile ID    | constant keys, primitives |
+| `food_snapshots` | `FoodReferenceSnapshot` records     | food id (`usda:...`)      |
 
 `app_meta` deliberately holds primitives only, so it needs no adapter and
 cannot break on a model change. It is app metadata, never user content.
@@ -219,11 +220,12 @@ Startup runs in ordered stages (`lib/app/app_bootstrap.dart`):
 | `migrations` | fatal — failure screen                                  |
 | `profile`    | fatal — failure screen                                  |
 | `foodData`   | **degraded** — app runs, logging search unavailable     |
+| `catalog`    | **degraded** — app runs, catalogue search unavailable   |
 
 The first three are fatal because continuing would mean operating on a store
 that is unreadable or half-migrated, risking writing corrupt data on top of
-recoverable data. The food database is not: the diary, history and goals all
-work without it.
+recoverable data. Neither food database is: the diary, history and goals all
+work without them.
 
 A fatal failure shows `StartupFailureScreen`, which states plainly that nothing
 was deleted, shows the error for diagnostics, and offers a retry. Retry is safe
@@ -238,7 +240,34 @@ not something a failure path may do on the user's behalf.
 
 ---
 
-## 8. Backup and export
+## 8. Two stores, split by ownership
+
+There are two persistent stores, and which one a thing belongs in is decided by
+who owns it, never by what shape it is.
+
+| | Hive | SQLite catalogue |
+| --- | --- | --- |
+| Holds | everything the user created | published food data |
+| Replaceable | never | wholesale, on every app update |
+| Written at runtime | yes | **no** — opened read-only |
+| A failure means | fatal startup | degraded search |
+
+The catalogue is a build artefact. It is installed by copy-and-swap, opened
+read-only so nothing can write to it, and validated before it is trusted; a
+rejected or missing catalogue leaves the app running with search unavailable.
+Nothing on the catalogue path may touch Hive.
+
+`FoodReferenceSnapshot` is the bridge and is deliberately on the Hive side: it
+is a user-owned copy of a food they referenced, kept so that reference survives
+the catalogue being replaced or the food being withdrawn upstream. It is never
+cleared when the catalogue is.
+
+Runtime details — the SQLite dependency, capability checks, the installer, and
+what happens on each failure — are in `docs/food_catalog_runtime.md`.
+
+---
+
+## 9. Backup and export
 
 Not implemented yet. When it is, export must preserve stable record IDs and the
 local profile ID, or a restore would create duplicates instead of restoring the

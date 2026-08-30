@@ -131,10 +131,16 @@ class InMemoryFoodRepository implements FoodRepository {
   Future<CatalogFood?> getByBarcode(String gtin) async {
     final normalized = Gtin.normalize(gtin);
     if (normalized == null) return null;
+
+    CatalogFood? fallback;
     for (final food in _byId.values) {
-      if (food.barcode == normalized && food.isSearchable) return food;
+      if (food.barcode != normalized) continue;
+      if (food.isSearchable) return food;
+      fallback ??= food;
     }
-    return null;
+    // Only withdrawn records carry this barcode: follow the chain rather than
+    // reporting a scanned product as unknown. Matches SqliteFoodRepository.
+    return fallback == null ? null : currentVersionOf(fallback.id);
   }
 
   @override

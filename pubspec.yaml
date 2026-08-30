@@ -4,7 +4,9 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  # 3.10 is the floor for package:sqlite3 3.x, which builds SQLite through
+  # Dart build hooks rather than a platform-specific plugin.
+  sdk: '>=3.10.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -25,6 +27,25 @@ dependencies:
 
   # Default Flutter icon set
   cupertino_icons: ^1.0.6
+
+  # Read-only food catalogue (see docs/food_catalog_runtime.md).
+  #
+  # sqlite3 3.x compiles SQLite from source through Dart build hooks and
+  # bundles it with the app, with SQLITE_ENABLE_FTS5 defined for every target.
+  # That matters twice over: FTS5 is not reliably present in Android's system
+  # SQLite, and bm25() exists only in FTS5.
+  #
+  # Deliberately NOT depending on sqlite3_flutter_libs: from 0.6.0 upstream
+  # marked it end-of-life and stripped all of its code, because sqlite3 3.x
+  # bundles the library itself. Adding it would install a package that does
+  # nothing. sqflite is not used either — it exposes no bm25() and gives no
+  # control over the compiled feature set.
+  sqlite3: ^3.5.2
+
+  # Resolves the app-support directory the installed catalogue lives in.
+  # Already present transitively via hive_flutter; declared directly because
+  # this code imports it.
+  path_provider: ^2.1.5
 
 dev_dependencies:
   flutter_test:

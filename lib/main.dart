@@ -2,7 +2,8 @@
 //
 // Startup sequence:
 //   1. Ensure the Flutter binding
-//   2. Run AppBootstrap (Hive → migrations → local profile → food data)
+//   2. Run AppBootstrap (Hive → migrations → local profile → food data
+//      → food catalogue)
 //   3. Mount the provider tree only once bootstrap has succeeded
 //
 // Bootstrap runs inside the widget tree rather than before runApp() so a
@@ -12,12 +13,14 @@
 // Tree shape matters here: MultiProvider sits ABOVE MaterialApp so that routes
 // pushed onto the app's Navigator (the Log Food screen) inherit the providers.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'app/app_bootstrap.dart';
 import 'app/app_shell.dart';
 import 'app/startup_failure_screen.dart';
+import 'food/food_repository.dart';
 import 'providers/goals_provider.dart';
 import 'providers/meal_log_provider.dart';
 
@@ -36,16 +39,31 @@ class MacroTacoApp extends StatefulWidget {
 class _MacroTacoAppState extends State<MacroTacoApp> {
   late Future<BootstrapResult> _bootstrap;
 
+  /// Which stage is running, so the splash can say so. A ValueNotifier rather
+  /// than setState because stages fire while the FutureBuilder is already
+  /// waiting, and rebuilding the whole app for a caption would restart it.
+  final ValueNotifier<BootstrapStage?> _stage =
+      ValueNotifier<BootstrapStage?>(null);
+
   @override
   void initState() {
     super.initState();
-    _bootstrap = AppBootstrap.run();
+    _bootstrap = _start();
   }
+
+  @override
+  void dispose() {
+    _stage.dispose();
+    super.dispose();
+  }
+
+  Future<BootstrapResult> _start() =>
+      AppBootstrap.run(onStage: (stage) => _stage.value = stage);
 
   /// Re-runs startup from the failure screen. Every stage is idempotent, so a
   /// retry after a transient failure recovers without touching stored data.
   void _retry() {
-    setState(() => _bootstrap = AppBootstrap.run());
+    setState(() => _bootstrap = _start());
   }
 
   @override
@@ -54,7 +72,7 @@ class _MacroTacoAppState extends State<MacroTacoApp> {
       future: _bootstrap,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const _AppScaffold(home: _StartupSplash());
+          return _AppScaffold(home: _StartupSplash(stage: _stage));
         }
 
         // AppBootstrap catches its own stage errors, so this only fires if
@@ -87,6 +105,12 @@ class _MacroTacoAppState extends State<MacroTacoApp> {
 
             // MealLogProvider owns the active day's meals and macro totals.
             ChangeNotifierProvider(create: (_) => MealLogProvider()),
+
+            // Catalogue food access. Always present and always usable: with no
+            // catalogue installed this is an UnavailableFoodRepository that
+            // answers every query with nothing, so screens never branch on
+            // null. Phase 5 moves search onto it.
+            Provider<FoodRepository>.value(value: result.foodRepository),
           ],
           child: const _AppScaffold(home: AppShell()),
         );
@@ -140,17 +164,42 @@ class _AppScaffold extends StatelessWidget {
   }
 }
 
-/// Brief holding screen while the local database opens. Startup is fast enough
-/// that this is usually a single frame.
+/// Brief holding screen while the local database opens.
+///
+/// Usually a single frame, so it stays silent — a caption that flashes for
+/// 16ms is worse than none. Installing a catalogue is the one stage that can
+/// take long enough to need explaining, so that is the only one named.
 class _StartupSplash extends StatelessWidget {
-  const _StartupSplash();
+  final ValueListenable<BootstrapStage?> stage;
+
+  const _StartupSplash({required this.stage});
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: Color(0xFFF2F2F7),
+    return Scaffold(
+      backgroundColor: const Color(0xFFF2F2F7),
       body: Center(
-        child: CircularProgressIndicator(color: Color(0xFFE8622A)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(color: Color(0xFFE8622A)),
+            ValueListenableBuilder<BootstrapStage?>(
+              valueListenable: stage,
+              builder: (context, value, _) {
+                if (value != BootstrapStage.catalog) {
+                  return const SizedBox(height: 24);
+                }
+                return const Padding(
+                  padding: EdgeInsets.only(top: 24),
+                  child: Text(
+                    'Preparing food database…',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF6B6B6B)),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -45,6 +45,15 @@ class FoodSearchConfig {
   /// types.
   final bool prefixLastToken;
 
+  /// How many bm25-ranked rows to pull per requested result before re-ranking.
+  ///
+  /// The source prior and the boosts can reorder deeply — a generic food can
+  /// enter the FTS ordering below the requested limit and still belong on the
+  /// first page — and dedup removes rows after the fact. Fetching only
+  /// [resultLimit] rows would make both invisible. 4x was enough in the Phase
+  /// 2 sweeps and is bounded so a wide query cannot pull an unbounded set.
+  final int candidateMultiplier;
+
   const FoodSearchConfig({
     this.resultLimit = 25,
     this.sourcePriorWeight = 4.0,
@@ -53,7 +62,14 @@ class FoodSearchConfig {
     this.dedupeEnabled = true,
     this.dedupeNameWords = 3,
     this.prefixLastToken = true,
+    this.candidateMultiplier = 4,
   });
+
+  /// Rows to ask SQLite for when [limit] results are wanted.
+  int candidateLimit(int limit) {
+    final wanted = limit * (candidateMultiplier < 1 ? 1 : candidateMultiplier);
+    return wanted > 500 ? 500 : wanted;
+  }
 
   FoodSearchConfig copyWith({
     int? resultLimit,
@@ -63,6 +79,7 @@ class FoodSearchConfig {
     bool? dedupeEnabled,
     int? dedupeNameWords,
     bool? prefixLastToken,
+    int? candidateMultiplier,
   }) {
     return FoodSearchConfig(
       resultLimit: resultLimit ?? this.resultLimit,
@@ -72,6 +89,7 @@ class FoodSearchConfig {
       dedupeEnabled: dedupeEnabled ?? this.dedupeEnabled,
       dedupeNameWords: dedupeNameWords ?? this.dedupeNameWords,
       prefixLastToken: prefixLastToken ?? this.prefixLastToken,
+      candidateMultiplier: candidateMultiplier ?? this.candidateMultiplier,
     );
   }
 
@@ -83,6 +101,7 @@ class FoodSearchConfig {
         'dedupeEnabled': dedupeEnabled,
         'dedupeNameWords': dedupeNameWords,
         'prefixLastToken': prefixLastToken,
+        'candidateMultiplier': candidateMultiplier,
       };
 }
 
