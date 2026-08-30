@@ -45,12 +45,27 @@ class HiveTypeIds {
   /// [UserGoals] — the single calorie and macro target row.
   static const int userGoals = 1;
 
+  /// [FoodReferenceSnapshot] — a user-owned copy of a referenced catalogue
+  /// food, so the reference survives the catalogue being replaced.
+  static const int foodReferenceSnapshot = 2;
+
+  /// [ServingSnapshot] — one serving inside a [FoodReferenceSnapshot].
+  ///
+  /// Its own type rather than JSON-in-a-string so servings stay typed and
+  /// readable in storage.
+  static const int servingSnapshot = 3;
+
   // ─── Registry ──────────────────────────────────────────────────────────────
 
   /// Every type ID currently backed by a live model and adapter.
   ///
   /// Asserted to be collision-free by test/database/hive_type_ids_test.dart.
-  static const List<int> registered = <int>[mealEntry, userGoals];
+  static const List<int> registered = <int>[
+    mealEntry,
+    userGoals,
+    foodReferenceSnapshot,
+    servingSnapshot,
+  ];
 
   /// Type IDs that belonged to models which have since been removed.
   ///
@@ -58,5 +73,5 @@ class HiveTypeIds {
   static const List<int> retired = <int>[];
 
   /// The next free ID. Bump this when allocating one.
-  static const int nextAvailable = 2;
+  static const int nextAvailable = 4;
 }

@@ -14,6 +14,7 @@
 
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../models/food_reference_snapshot.dart';
 import '../models/meal_entry.dart';
 import '../models/user_goals.dart';
 import 'hive_type_ids.dart';
@@ -23,6 +24,7 @@ class HiveSetup {
   static const String _mealsBoxName = 'meals';
   static const String _goalsBoxName = 'goals';
   static const String _appMetaBoxName = 'app_meta';
+  static const String _foodSnapshotsBoxName = 'food_snapshots';
 
   // ─── Init ─────────────────────────────────────────────────────────────────
 
@@ -50,6 +52,12 @@ class HiveSetup {
     if (!Hive.isAdapterRegistered(HiveTypeIds.userGoals)) {
       Hive.registerAdapter(UserGoalsAdapter());
     }
+    if (!Hive.isAdapterRegistered(HiveTypeIds.foodReferenceSnapshot)) {
+      Hive.registerAdapter(FoodReferenceSnapshotAdapter());
+    }
+    if (!Hive.isAdapterRegistered(HiveTypeIds.servingSnapshot)) {
+      Hive.registerAdapter(ServingSnapshotAdapter());
+    }
   }
 
   /// Opens every box the app needs. Boxes must be open before any read/write.
@@ -59,6 +67,7 @@ class HiveSetup {
     await Hive.openBox<MealEntry>(_mealsBoxName);
     await Hive.openBox<UserGoals>(_goalsBoxName);
     await Hive.openBox<dynamic>(_appMetaBoxName);
+    await Hive.openBox<FoodReferenceSnapshot>(_foodSnapshotsBoxName);
   }
 
   // ─── Box accessors ────────────────────────────────────────────────────────
@@ -74,6 +83,14 @@ class HiveSetup {
   /// the schema version and the local profile ID. Holds primitives only, so it
   /// needs no adapter and cannot break on a model change.
   static Box<dynamic> get appMetaBox => Hive.box<dynamic>(_appMetaBoxName);
+
+  /// User-owned copies of referenced catalogue foods, keyed by food id.
+  ///
+  /// This is user data, not catalogue data: it exists precisely so a reference
+  /// survives the catalogue being replaced, so it lives in Hive and is never
+  /// cleared when the catalogue is.
+  static Box<FoodReferenceSnapshot> get foodSnapshotsBox =>
+      Hive.box<FoodReferenceSnapshot>(_foodSnapshotsBoxName);
 
   // ─── Teardown (tests / dev only) ─────────────────────────────────────────
   static Future<void> closeAll() async {
