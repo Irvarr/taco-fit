@@ -49,7 +49,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   void _onQueryChanged(String text) {
     _debounce?.cancel();
-    if (text.trim().isEmpty) {
+    // One letter matches thousands of foods and helps nobody.
+    if (text.trim().length < 2) {
       setState(() => _results = null);
       return;
     }
@@ -59,6 +60,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   Future<void> _search() async {
     final query = _query.text;
+    if (query.trim().length < 2) return;
     final results = await context.read<FoodLibrary>().search(query);
     // Ignore an answer to something no longer typed.
     if (mounted && query == _query.text) setState(() => _results = results);
@@ -84,17 +86,20 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               for (final c in MealCategory.all)
                 PopupMenuItem(value: c, child: Text(MealCategory.labelFor(c))),
             ],
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    '${MealCategory.labelFor(_category)}$day',
-                    overflow: TextOverflow.ellipsis,
+            child: SizedBox(
+              height: kToolbarHeight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      '${MealCategory.labelFor(_category)}$day',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
-                const Icon(Icons.arrow_drop_down_rounded),
-              ],
+                  const Icon(Icons.arrow_drop_down_rounded),
+                ],
+              ),
             ),
           ),
         ),

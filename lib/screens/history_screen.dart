@@ -54,7 +54,6 @@ class HistoryScreen extends StatelessWidget {
                     child: _WeekCard(
                       stats: LoggingStats.from(history, today),
                       goal: goal,
-                      onOpenDay: onOpenDay,
                     ),
                   );
                 }
@@ -74,13 +73,8 @@ class HistoryScreen extends StatelessWidget {
 class _WeekCard extends StatelessWidget {
   final LoggingStats stats;
   final double goal;
-  final ValueChanged<DiaryDate> onOpenDay;
 
-  const _WeekCard({
-    required this.stats,
-    required this.goal,
-    required this.onOpenDay,
-  });
+  const _WeekCard({required this.stats, required this.goal});
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +100,7 @@ class _WeekCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 20),
-            WeekChart(week: stats.week, goal: goal, onDayTap: onOpenDay),
+            WeekChart(week: stats.week, goal: goal),
           ],
         ),
       ),

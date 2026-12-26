@@ -134,17 +134,14 @@ Nothing on this path opens, reads or writes Hive.
 
 ## 5. Startup
 
-`catalog` is stage 5 of `AppBootstrap`, after `foodData`, and is **degraded on
+`catalog` is the last stage of `AppBootstrap` and is **degraded on
 failure, never fatal** — the diary, history and goals do not depend on it.
 `CatalogService.prepare()` never throws; every failure resolves to an
 `UnavailableFoodRepository` that answers every call with nothing, so no screen
 branches on null.
 
-Until Phase 5 ships the built asset, `BundledCatalogSource` finds nothing and
-this stage reports `unavailable` on every run. That is a supported state, and
-running in it every day is why the degraded path is exercised rather than
-theoretical. The legacy 40-food `assets/foods.json` path is untouched and still
-backs the logging screen.
+The shipped version is read from `assets/catalog/catalog_version.txt`, so an
+ordinary start compares two strings and never loads the 8 MB asset.
 
 The splash names only this stage ("Preparing food database…"). The others
 complete in about a frame, and a caption that flashes for 16ms is worse than
@@ -160,9 +157,8 @@ SQL, and above all `serving.id` — assigned by insertion order and shifted by
 any upstream withdrawal, which is why durable references store servings by
 value (`lib/food/serving.dart`).
 
-**Hydration is batched.** A page of results costs exactly three queries: the
-FTS query, one servings query, one extended-nutrients query. At 25 results the
-N+1 shape would be 51. `SqliteFoodRepository.queryCount` exists so tests can
+**Hydration is batched.** A page of results costs exactly four queries: match,
+foods, servings, extended nutrients. `SqliteFoodRepository.queryCount` exists so tests can
 assert that budget rather than assume it.
 
 Unknown stays unknown: a nutrient with no row is absent, not zero, and a
@@ -173,23 +169,25 @@ serving with no gram equivalent stays unconvertible instead of being guessed.
 1. Normalise with `CatalogSchema.normalizeSearchText` — the same function the
    build pipeline uses for `search_name`, so index-side and query-side folding
    cannot drift.
-2. Expand a `SearchAliases` entry if one matches ("ribeye" → "rib eye"; without
-   it the query finds nothing at all).
+2. Search the typed phrase and any `SearchAliases` variants of it.
 3. Build the MATCH expression: every token required, quoted, the last one a
    prefix. Quoting is what stops FTS5 operator syntax typed into a search field
-   from reaching the query parser.
-4. Fetch `candidateMultiplier`× the requested rows, ordered by `bm25()`.
-5. Re-rank in Dart: `-bm25 + (data_quality/100)·sourcePriorWeight`, plus an
-   exact-name or prefix boost. Same arithmetic as the Phase 2 prototype's SQL;
-   doing it here means the weights can be re-tuned without editing queries.
-6. Collapse branded near-duplicates on (brand, first *n* name words). Branded
-   only — "Chicken, breast, raw" and "Chicken, breast, cooked" share leading
-   words and are different foods. This is a safety net; import-time GTIN
-   collapse does the real work.
+   from reaching the query parser. If no food has every word, any word will do.
+4. Take every match, up to `candidateLimit` (2,000), as id and name only.
+5. Score each in Dart with `FoodRanker`: how directly the name *is* the food
+   typed. Whole words, a leading match and plain or basic forms raise it; extra
+   words, products made from the food ("chicken soup") and restaurant names
+   lower it.
+6. Collapse same-named foods with nearly equal calories.
 
-**Every weight in `FoodSearchConfig` is provisional.** They were tuned against
-a synthetic FDC-shaped corpus because the real bulk data could not be
-downloaded during Phase 2. Phase 5 re-tunes them against real USDA data.
+This replaced a `bm25()` shortlist of 100. An earlier version of this document
+called the Dart ranking "the same arithmetic as the Phase 2 prototype's SQL".
+It was not: the prototype ranked every match, and the shortlist could drop the
+right food before re-ranking saw it. On real data `bm25()` was also a poor
+guide, because it rewards short names rather than plain foods.
+
+`test/food/catalog_search_quality_test.dart` pins 55 everyday searches against
+the shipped catalogue. Change a weight only with that test open.
 
 Superseded and archived records are excluded from search and remain resolvable
 by id, so an old reference keeps working. `getByBarcode` returns the current
@@ -199,79 +197,45 @@ record for a GTIN even when a withdrawn record shares it.
 
 ## 7. Performance
 
-Measured on the **host** (Linux x86-64, the machine running the test suite),
-against a synthetic 50,000-food catalogue of 16.7 MB — roughly the Phase 2
-branded curation target. `test/food/catalog_search_performance_test.dart`
-reproduces these.
+Median of 15 runs on the shipped catalogue, on a Linux x86-64 **host**:
 
 | Query | Median |
 | --- | --- |
-| `chicken` | 9.2 ms |
-| `chicken breast` | 10.3 ms |
-| `ch` (shortest useful prefix) | 24.1 ms |
-| `greek yogurt` | 10.4 ms |
-| `ribeye` (alias expansion) | 1.5 ms |
-| `organic` | 9.0 ms |
-| `getById` | 0.14 ms |
-| `getByBarcode` | 0.05 ms |
+| `ch` (shortest the app sends) | 20.5 ms |
+| `beef` | 14.6 ms |
+| `chicken` | 7.7 ms |
+| `rice` | 4.3 ms |
+| `chicken breast` | 1.9 ms |
+| First install of the catalogue | 40 ms |
+| Later starts | 1 ms |
 
-**These are not device numbers.** A mid-range Android phone is materially
-slower — Phase 2 could not verify a factor and neither can this phase. The
-assertion thresholds in that test are loose on purpose: they exist to catch an
-algorithmic regression (an FTS query degrading into a table scan), not to pin
-down milliseconds. Treat the two-character prefix query as the worst case worth
-watching; it is the one a user hits while typing.
+**These are not device numbers.** A phone will be slower by a factor nobody has
+measured yet. Search runs on the UI isolate after a 150 ms pause in typing. If
+`ch` or `beef` is seen to stutter on a real phone, move the repository to a
+background isolate; the interface is already asynchronous.
 
 ---
 
-## 8. Android verification: NOT AVAILABLE
+## 8. Android
 
-The development environment has no Android SDK (`flutter doctor` reports
-"Unable to locate Android SDK"), no NDK and no device or emulator, so **no
-Android build was produced and nothing was verified on a device.** Everything
-above is host-measured.
-
-Two things specifically remain unverified on Android:
-
-- that the `sqlite3` build hook compiles for the Android ABIs and that the
-  resulting library loads (`sqlite3` 3.x needs the NDK at build time, where
-  `sqlite3_flutter_libs` 0.5.x used a Gradle/CMake script instead);
-- that FTS5, the porter tokenizer and `bm25()` behave on-device as they do on
-  the host.
-
-### Manual steps to close this out
-
-1. Install the Android SDK and NDK, then `flutter doctor` until the Android
-   toolchain is green.
-2. `flutter build apk --debug` — this is what exercises the build hook for
-   `arm64-v8a`, `armeabi-v7a` and `x86_64`. A failure here is a dependency
-   problem, not a code one, and the fallback is `sqlite3: ^2.x` plus
-   `sqlite3_flutter_libs: ^0.5.41`.
-3. Confirm `libsqlite3.so` is in the APK: `unzip -l build/app/outputs/
-   flutter-apk/app-debug.apk | grep sqlite3`.
-4. On a device or emulator, run the capability probe and print the result —
-   `SqliteRuntime.probe()` — and confirm `supportsCatalog` is true and
-   `problems` is empty. An integration test under `integration_test/` driven by
-   `flutter test integration_test` is the least ceremonious way.
-5. Re-measure the search medians from §7 on the device and record the device
-   factor here.
-6. Check the APK size delta from bundling SQLite (expect roughly 1–1.5 MB per
-   ABI) against the split-per-ABI build.
+A release APK and app bundle build, and contain `libsqlite3.so` for arm64. The
+library and the engine are aligned to 16 KB pages, which Play requires.
+**Nothing has run on a device or emulator**, so FTS5 on Android is expected to
+work, from the same upstream build the tests use, but has not been seen to.
+`docs/release.md` lists what to check on a phone first.
 
 ---
 
-## 9. What Phase 5 still has to do
+## 9. Building the catalogue
 
-- Build a real catalogue from USDA FoodData Central and write it to
-  `assets/catalog/food_catalog.db` (`BundledCatalogSource.assetPath`), adding
-  that path to `pubspec.yaml`'s asset list. **The asset is not declared today**
-  — declaring a path with no file breaks the build.
-- Write `catalog_meta` from the pipeline, including `fts_tokenizer`, and run
-  `CatalogSchema.populateFts` — an unpopulated index is the failure validation
-  is watching for.
-- Build the file with a rollback journal, not WAL: the app opens it read-only
-  and a WAL database needs write access to its sidecar.
-- Re-tune every weight in `FoodSearchConfig` against real data, and re-measure
-  §7 on a device.
-- Move the logging screen from `FoodDataLoader` to the injected
-  `FoodRepository`, and retire `assets/foods.json` once the catalogue ships.
+    dart run tool/build_catalog.dart --source <folder of USDA JSON files>
+
+The sources are the Foundation, SR Legacy and FNDDS downloads from
+<https://fdc.nal.usda.gov/download-datasets>. They are large and are not in
+git. The run takes about 10 seconds, is deterministic, and writes:
+
+- `assets/catalog/food_catalog.db`
+- `assets/catalog/catalog_version.txt`, which contains a hash of the content
+- `tool/catalog_report.json`, with counts by source, what was dropped and why
+
+What is kept, dropped and renamed is listed in `docs/decision_log.md`.

@@ -60,9 +60,14 @@ class NutrientList extends StatelessWidget {
                       style: theme.textTheme.titleMedium,
                     )
                   else
-                    Text(
-                      'Not reported',
-                      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+                    Flexible(
+                      child: Text(
+                        'Not reported',
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: muted,
+                        ),
+                      ),
                     ),
                 ],
               ),

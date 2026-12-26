@@ -55,21 +55,29 @@ class MealGroupCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      group.label,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                  // Wraps the total under the name when text is enlarged.
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          group.label,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
-                    ),
+                      if (!group.isEmpty)
+                        Text(
+                          '${formatWhole(group.calories)} kcal',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                    ],
                   ),
                 ),
-                if (!group.isEmpty)
-                  Text(
-                    '${formatWhole(group.calories)} kcal',
-                    style: theme.textTheme.titleSmall,
-                  ),
                 IconButton(
                   onPressed: onAdd,
                   tooltip: 'Add to ${group.label.toLowerCase()}',

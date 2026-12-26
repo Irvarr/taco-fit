@@ -3,7 +3,7 @@
 // The read-only food catalogue's SQLite schema.
 //
 // This is the contract, not the runtime: Phase 4B opens a database with it and
-// Phase 5's build pipeline writes one. Keeping the DDL here means the app, the
+// tool/build_catalog.dart writes one. Keeping the DDL here means the app, the
 // importer and the tests all agree by construction.
 //
 // THE CATALOGUE IS DISPOSABLE. It holds no user data, is replaced wholesale on

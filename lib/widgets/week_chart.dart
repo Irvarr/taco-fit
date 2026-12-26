@@ -1,7 +1,8 @@
 // lib/widgets/week_chart.dart
 //
 // Calories for the last seven days as thin bars, with the goal as a dashed
-// line. Tap a bar to open that day.
+// line. Only a picture: the list of days below it has the numbers and opens a
+// day, and seven bars across a small phone are too narrow to tap reliably.
 
 import 'dart:math' as math;
 
@@ -14,14 +15,8 @@ import '../utils/formatting.dart';
 class WeekChart extends StatelessWidget {
   final List<(DiaryDate, double?)> week;
   final double goal;
-  final ValueChanged<DiaryDate> onDayTap;
 
-  const WeekChart({
-    super.key,
-    required this.week,
-    required this.goal,
-    required this.onDayTap,
-  });
+  const WeekChart({super.key, required this.week, required this.goal});
 
   static const double _plotHeight = 128;
 
@@ -51,14 +46,9 @@ class WeekChart extends StatelessWidget {
               for (final (day, calories) in week)
                 Expanded(
                   child: Semantics(
-                    button: true,
-                    excludeSemantics: true,
                     label:
                         '${formatDay(day, today)}: ${calories == null ? 'nothing logged' : '${formatWhole(calories)} calories'}',
-                    onTap: () => onDayTap(day),
-                    child: InkWell(
-                      onTap: () => onDayTap(day),
-                      borderRadius: BorderRadius.circular(8),
+                    child: ExcludeSemantics(
                       child: Column(
                         children: [
                           SizedBox(

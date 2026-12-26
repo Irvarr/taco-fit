@@ -3,11 +3,6 @@
 // The canonical production food type — the `Food` entity of the Phase 3
 // contract (docs/food_architecture_review.md §24).
 //
-// Named CatalogFood rather than Food only to avoid colliding with the legacy
-// lib/models/food.dart, which still backs the 40-item assets/foods.json until
-// Phase 5 retires it. Two live classes called `Food` would be a standing
-// import hazard for no benefit.
-//
 // Despite the name it is not USDA-only: `source` also covers custom foods and
 // future cached remote foods, all of which use this same shape.
 //

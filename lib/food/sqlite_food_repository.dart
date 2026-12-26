@@ -34,7 +34,7 @@ import 'serving.dart';
 class SqliteFoodRepository implements FoodRepository {
   final CatalogDatabase _catalog;
 
-  /// Ranking weights and limits. Provisional until Phase 5 re-tunes them.
+  /// Ranking weights and limits, tuned on the shipped catalogue.
   final FoodSearchConfig config;
 
   SqliteFoodRepository(this._catalog, {this.config = const FoodSearchConfig()});

@@ -127,7 +127,7 @@ class _MacroSplit extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Text('$label ${percent.round()}%'),
+                  Flexible(child: Text('$label ${percent.round()}%')),
                 ],
               ),
           ],

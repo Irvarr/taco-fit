@@ -38,8 +38,9 @@ retired ID, or a renumbered shipped model.
 | ---------------- | ----------------------------------- | ------------------------- |
 | `meals`          | `MealEntry` records                 | `MealEntry.id` (UUID)     |
 | `goals`          | the single `UserGoals` row          | constant `'goals'`        |
-| `app_meta`       | schema version, local profile ID    | constant keys, primitives |
+| `app_meta`       | schema version, profile ID, settings| constant keys, primitives |
 | `food_snapshots` | `FoodReferenceSnapshot` records     | food id (`usda:...`)      |
+| `custom_foods`   | foods the user made, same model     | food id (`custom:...`)    |
 
 `app_meta` deliberately holds primitives only, so it needs no adapter and
 cannot break on a model change. It is app metadata, never user content.
@@ -235,21 +236,19 @@ Startup runs in ordered stages (`lib/app/app_bootstrap.dart`):
 | `hive`       | fatal — failure screen                                  |
 | `migrations` | fatal — failure screen                                  |
 | `profile`    | fatal — failure screen                                  |
-| `foodData`   | **degraded** — app runs, logging search unavailable     |
 | `catalog`    | **degraded** — app runs, catalogue search unavailable   |
 
 The first three are fatal because continuing would mean operating on a store
 that is unreadable or half-migrated, risking writing corrupt data on top of
-recoverable data. Neither food database is: the diary, history and goals all
-work without them.
+recoverable data. The catalogue is not: the diary, custom foods, quick add,
+history and goals all work without it.
 
 A fatal failure shows `StartupFailureScreen`, which states plainly that nothing
 was deleted, shows the error for diagnostics, and offers a retry. Retry is safe
 because every stage is idempotent.
 
-Errors are never silently swallowed. `FoodDataLoader` reports failure instead of
-throwing, but retains the error in `loadError` and the logging screen surfaces
-it as a distinct "database unavailable" state — not as an empty search result.
+Errors are never silently swallowed. When the catalogue is missing, the add-food
+screen says so; it does not show an empty search result.
 
 A user-approved reset or recovery flow is a separate, deliberate feature. It is
 not something a failure path may do on the user's behalf.
@@ -283,9 +282,17 @@ what happens on each failure — are in `docs/food_catalog_runtime.md`.
 
 ---
 
-## 9. Backup and export
+## 9. Backup and restore
 
-Not implemented yet. When it is, export must preserve stable record IDs and the
-local profile ID, or a restore would create duplicates instead of restoring the
-same records. This is the main reason record IDs are UUIDs generated at creation
-time rather than assigned by storage.
+`lib/services/backup_service.dart` writes one readable JSON file holding meals,
+goals, custom foods, food snapshots and favorites. Rules:
+
+- Record IDs are preserved, so restoring twice adds nothing twice.
+- **The whole file is validated before anything is written.** A bad file
+  changes nothing.
+- **Restoring only adds or updates. It never deletes.** Where both sides hold an
+  entry, the later edit wins.
+- A file from a newer format version is refused with an explanation.
+
+Android's own backup covers the Hive files too. It excludes the catalogue
+(`android/app/src/main/res/xml/`), which the app reinstalls by itself.

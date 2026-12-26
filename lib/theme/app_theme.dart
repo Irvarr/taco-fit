@@ -16,8 +16,9 @@ class AppTheme {
 
   static ThemeData light() => _build(
     ColorScheme.fromSeed(seedColor: _brand).copyWith(
-      // Darker than the brand orange so white text on it is readable (5.2:1).
-      primary: const Color(0xFFB8431A),
+      // Darker than the brand orange, so it is readable as text on every
+      // surface it is used on, and white is readable on it.
+      primary: const Color(0xFFA63A12),
       onPrimary: Colors.white,
       primaryContainer: const Color(0xFFFFDBCF),
       onPrimaryContainer: const Color(0xFF7A2706),

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The diary is backed up with the phone. The food catalogue is not: it is
+     8 MB of the 25 MB Android allows, and the app reinstalls it by itself. -->
+<full-backup-content>
+    <exclude domain="file" path="catalog/" />
+</full-backup-content>

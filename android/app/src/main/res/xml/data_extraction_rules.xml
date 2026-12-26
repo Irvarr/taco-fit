@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The diary is backed up with the phone. The food catalogue is not: it is
+     8 MB of the 25 MB Android allows, and the app reinstalls it by itself. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="catalog/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="catalog/" />
+    </device-transfer>
+</data-extraction-rules>
