@@ -2,8 +2,8 @@
 //
 // Startup sequence:
 //   1. Ensure the Flutter binding
-//   2. Run AppBootstrap (Hive → migrations → local profile → food data
-//      → food catalogue)
+//   2. Run AppBootstrap (Hive → migrations → local profile → food
+//      catalogue)
 //   3. Mount the provider tree only once bootstrap has succeeded
 //
 // Bootstrap runs inside the widget tree rather than before runApp() so a
@@ -20,9 +20,12 @@ import 'package:provider/provider.dart';
 import 'app/app_bootstrap.dart';
 import 'app/app_shell.dart';
 import 'app/startup_failure_screen.dart';
-import 'food/food_repository.dart';
+import 'database/hive_setup.dart';
+import 'providers/food_library.dart';
 import 'providers/goals_provider.dart';
 import 'providers/meal_log_provider.dart';
+import 'providers/settings_provider.dart';
+import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -100,20 +103,21 @@ class _MacroTacoAppState extends State<MacroTacoApp> {
 
         return MultiProvider(
           providers: [
-            // GoalsProvider first — MealLogProvider doesn't depend on it,
-            // but screens read both, so order here is just convention.
+            ChangeNotifierProvider(create: (_) => SettingsProvider()),
             ChangeNotifierProvider(create: (_) => GoalsProvider()),
-
-            // MealLogProvider owns the active day's meals and macro totals.
             ChangeNotifierProvider(create: (_) => MealLogProvider()),
-
-            // Catalogue food access. Always present and always usable: with no
-            // catalogue installed this is an UnavailableFoodRepository that
-            // answers every query with nothing, so screens never branch on
-            // null. Phase 5 moves search onto it.
-            Provider<FoodRepository>.value(value: result.foodRepository),
+            // Always usable: with no catalogue installed, search covers the
+            // user's own foods.
+            ChangeNotifierProvider(
+              create: (_) => FoodLibrary(catalog: result.foodRepository),
+            ),
           ],
-          child: const _AppScaffold(home: AppShell()),
+          child: Builder(
+            builder: (context) => _AppScaffold(
+              themeMode: context.watch<SettingsProvider>().themeMode,
+              home: AppShell(recoveries: HiveSetup.recoveries),
+            ),
+          ),
         );
       },
     );
@@ -124,43 +128,19 @@ class _MacroTacoAppState extends State<MacroTacoApp> {
 /// theme and title stay identical across all three.
 class _AppScaffold extends StatelessWidget {
   final Widget home;
+  final ThemeMode themeMode;
 
-  const _AppScaffold({required this.home});
+  const _AppScaffold({required this.home, this.themeMode = ThemeMode.system});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Taco Tuesday',
       debugShowCheckedModeBanner: false,
-      theme: _buildTheme(),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: themeMode,
       home: home,
-    );
-  }
-
-  ThemeData _buildTheme() {
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFFE8622A),
-        brightness: Brightness.light,
-      ),
-      cardTheme: CardThemeData(
-        elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        color: const Color(0xFFF9F9F9),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: const Color(0xFFF2F2F2),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-      ),
     );
   }
 }
@@ -178,12 +158,11 @@ class _StartupSplash extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(color: Color(0xFFE8622A)),
+            const CircularProgressIndicator(),
             ValueListenableBuilder<BootstrapStage?>(
               valueListenable: stage,
               builder: (context, value, _) {
@@ -192,10 +171,7 @@ class _StartupSplash extends StatelessWidget {
                 }
                 return const Padding(
                   padding: EdgeInsets.only(top: 24),
-                  child: Text(
-                    'Preparing food database…',
-                    style: TextStyle(fontSize: 14, color: Color(0xFF6B6B6B)),
-                  ),
+                  child: Text('Preparing food database…'),
                 );
               },
             ),

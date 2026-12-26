@@ -1,8 +1,8 @@
 // lib/models/meal_entry.dart
 //
 // MealEntry is a logged meal stored in Hive.
-// It is a snapshot — macros are pre-calculated and stored at log time.
-// This means past entries are never affected by future edits to foods.json.
+// It is a snapshot — nutrients are calculated and stored at log time, so past
+// entries never change when the food catalogue does.
 //
 // EDIT SEMANTICS: IMMUTABLE REPLACEMENT
 // =====================================
@@ -20,11 +20,15 @@
 // ⚠️  After editing this file, regenerate the adapter:
 //     dart run build_runner build
 
-import 'package:material_ui/material_ui.dart';
 import 'package:hive_ce/hive_ce.dart';
 
 import '../core/diary_date.dart';
 import '../database/hive_type_ids.dart';
+import '../food/catalog_food.dart';
+import '../food/nutrient_amounts.dart';
+import '../food/nutrient_registry.dart';
+import '../food/portion.dart';
+import '../food/serving.dart';
 
 part 'meal_entry.g.dart';
 
@@ -53,24 +57,9 @@ class MealCategory {
     }
   }
 
-  static IconData iconFor(String? category) {
-    switch (category) {
-      case breakfast:
-        return Icons.wb_sunny_outlined;
-      case lunch:
-        return Icons.wb_cloudy_outlined;
-      case dinner:
-        return Icons.nightlight_round;
-      case snack:
-        return Icons.cookie_outlined;
-      default:
-        return Icons.restaurant_outlined;
-    }
-  }
-
   /// Returns the most appropriate category for the current time of day.
-  static String defaultForNow() {
-    final hour = DateTime.now().hour;
+  static String defaultForNow([DateTime? now]) {
+    final hour = (now ?? DateTime.now()).hour;
     if (hour < 10) return breakfast;
     if (hour < 14) return lunch;
     if (hour < 18) return snack;
@@ -80,12 +69,19 @@ class MealCategory {
 
 @HiveType(typeId: HiveTypeIds.mealEntry)
 class MealEntry {
+  /// [foodId] of an entry typed in as bare calories, with no food behind it.
+  static const String quickAddFoodId = 'quick_add';
+
+  /// [processingLevel] when nobody has classified the food. USDA does not.
+  static const String processingUnknown = 'unknown';
+
   /// Stable record ID. Generated once via Ids.newId() and never changed,
   /// including across edits, export and restore.
   @HiveField(0)
   final String id;
 
-  /// References Food.id from foods.json — useful for re-log and future API lookup.
+  /// The food this came from (see FoodId), [quickAddFoodId], or a short name
+  /// such as 'whole_egg' from the 40-food list the first versions shipped.
   @HiveField(1)
   final String foodId;
 
@@ -93,7 +89,7 @@ class MealEntry {
   @HiveField(2)
   final String foodName;
 
-  /// Grams the user entered.
+  /// Weight eaten. 0 for a quick add, which has no weight.
   @HiveField(3)
   final double grams;
 
@@ -136,6 +132,21 @@ class MealEntry {
   @HiveField(12)
   final DateTime? updatedAt;
 
+  /// Fibre, sodium and the rest, for the amount eaten, keyed by NutrientId.
+  ///
+  /// Null on entries logged before this existed. A nutrient missing from the
+  /// map was not reported for the food, which is not the same as zero.
+  @HiveField(13)
+  final Map<String, double>? nutrients;
+
+  /// How the amount was entered, for display: 2 of "large", 1.5 of "cup".
+  /// Null when it was entered in grams before units existed.
+  @HiveField(14)
+  final double? servingQuantity;
+
+  @HiveField(15)
+  final String? servingUnit;
+
   const MealEntry({
     required this.id,
     required this.foodId,
@@ -150,7 +161,97 @@ class MealEntry {
     this.category,
     this.diaryDateIso,
     this.updatedAt,
+    this.nutrients,
+    this.servingQuantity,
+    this.servingUnit,
   });
+
+  /// Snapshots [portion] of [food].
+  factory MealEntry.fromFood({
+    required String id,
+    required CatalogFood food,
+    required Portion portion,
+    required String category,
+    required DiaryDate diaryDate,
+    required DateTime loggedAt,
+    DateTime? updatedAt,
+  }) {
+    final factor = portion.grams / 100;
+    return MealEntry(
+      id: id,
+      foodId: food.id,
+      foodName: food.name,
+      grams: portion.grams,
+      calories: (food.kcalPer100 ?? 0) * factor,
+      protein: (food.proteinPer100 ?? 0) * factor,
+      carbs: (food.carbPer100 ?? 0) * factor,
+      fats: (food.fatPer100 ?? 0) * factor,
+      processingLevel: food.processingLevel ?? processingUnknown,
+      loggedAt: loggedAt,
+      updatedAt: updatedAt,
+      category: category,
+      diaryDateIso: diaryDate.iso,
+      nutrients: Map<String, double>.of(
+        food.extendedNutrients.scaled(factor).asMap(),
+      ),
+      servingQuantity: portion.quantity,
+      servingUnit: portion.unit.label,
+    );
+  }
+
+  bool get isQuickAdd => foodId == quickAddFoodId;
+
+  /// "2 large", "150 g", or empty for a quick add.
+  String get amountLabel => Portion.describe(
+    grams: grams,
+    quantity: servingQuantity,
+    unit: servingUnit,
+  );
+
+  /// Everything known about what was eaten, core and extended together.
+  NutrientAmounts get allNutrients => NutrientAmounts.from(<String, double>{
+    ...?nutrients,
+    NutrientId.energyKcal: calories,
+    NutrientId.protein: protein,
+    NutrientId.carbohydrate: carbs,
+    NutrientId.fat: fats,
+  });
+
+  /// The food as this entry recorded it, for when the original cannot be
+  /// found: a deleted custom food, or one of the early built-in foods.
+  ///
+  /// Null for a quick add, which has no weight to scale from.
+  CatalogFood? toFood() {
+    if (grams <= 0) return null;
+    final factor = 100 / grams;
+    final quantity = servingQuantity;
+    final unit = servingUnit;
+    return CatalogFood(
+      id: foodId,
+      source: '',
+      sourceRef: '',
+      name: foodName,
+      kcalPer100: calories * factor,
+      proteinPer100: protein * factor,
+      carbPer100: carbs * factor,
+      fatPer100: fats * factor,
+      extendedNutrients: NutrientAmounts.from(
+        nutrients ?? const <String, double>{},
+      ).scaled(factor),
+      processingLevel: processingLevel == processingUnknown
+          ? null
+          : processingLevel,
+      servings: <Serving>[
+        if (quantity != null && unit != null && quantity > 0 && unit != 'g')
+          Serving(
+            amount: 1,
+            description: unit,
+            grams: grams / quantity,
+            isDefault: true,
+          ),
+      ],
+    );
+  }
 
   /// The diary day this entry counts towards.
   ///
@@ -181,6 +282,9 @@ class MealEntry {
     String? category,
     String? diaryDateIso,
     DateTime? updatedAt,
+    Map<String, double>? nutrients,
+    double? servingQuantity,
+    String? servingUnit,
   }) {
     return MealEntry(
       id: id,
@@ -196,6 +300,9 @@ class MealEntry {
       category: category ?? this.category,
       diaryDateIso: diaryDateIso ?? this.diaryDateIso,
       updatedAt: updatedAt ?? this.updatedAt,
+      nutrients: nutrients ?? this.nutrients,
+      servingQuantity: servingQuantity ?? this.servingQuantity,
+      servingUnit: servingUnit ?? this.servingUnit,
     );
   }
 

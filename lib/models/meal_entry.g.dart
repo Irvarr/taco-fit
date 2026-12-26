@@ -25,7 +25,10 @@ class MealEntryAdapter extends TypeAdapter<MealEntry> {
         field9,
         field10,
         field11,
-        field12;
+        field12,
+        field13,
+        field14,
+        field15;
     for (var i = 0; i < numOfFields; i++) {
       switch (reader.readByte()) {
         case 0:
@@ -54,6 +57,12 @@ class MealEntryAdapter extends TypeAdapter<MealEntry> {
           field11 = reader.read();
         case 12:
           field12 = reader.read();
+        case 13:
+          field13 = reader.read();
+        case 14:
+          field14 = reader.read();
+        case 15:
+          field15 = reader.read();
         default:
           reader.read();
       }
@@ -72,13 +81,16 @@ class MealEntryAdapter extends TypeAdapter<MealEntry> {
       category: field10 as String?,
       diaryDateIso: field11 as String?,
       updatedAt: field12 as DateTime?,
+      nutrients: (field13 as Map?)?.cast<String, double>(),
+      servingQuantity: (field14 as num?)?.toDouble(),
+      servingUnit: field15 as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, MealEntry obj) {
     writer
-      ..writeByte(13)
+      ..writeByte(16)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -104,7 +116,13 @@ class MealEntryAdapter extends TypeAdapter<MealEntry> {
       ..writeByte(11)
       ..write(obj.diaryDateIso)
       ..writeByte(12)
-      ..write(obj.updatedAt);
+      ..write(obj.updatedAt)
+      ..writeByte(13)
+      ..write(obj.nutrients)
+      ..writeByte(14)
+      ..write(obj.servingQuantity)
+      ..writeByte(15)
+      ..write(obj.servingUnit);
   }
 
   @override

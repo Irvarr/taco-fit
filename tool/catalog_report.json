@@ -1,0 +1,35 @@
+{
+  "catalogVersion": "fdc-2026.10-ddf74c17",
+  "fdcRelease": "Foundation 2026-10-29, SR Legacy 2018-04, FNDDS 2024-10-31",
+  "bytes": 7995392,
+  "foods": 13185,
+  "searchable": 12988,
+  "bySource": {
+    "usda_foundation": 374,
+    "usda_sr_legacy": 7447,
+    "usda_fndds": 5364
+  },
+  "withServings": 12606,
+  "servings": 28349,
+  "dropped": {
+    "usda_foundation: missing calories, protein, carbs or fat": 50,
+    "usda_sr_legacy: infant food": 346,
+    "usda_fndds: infant food": 68
+  },
+  "nutrientCoverage": {
+    "fiber": 12497,
+    "sugar": 11197,
+    "saturated_fat": 12654,
+    "monounsaturated_fat": 12482,
+    "polyunsaturated_fat": 12469,
+    "trans_fat": 4287,
+    "cholesterol": 12529,
+    "sodium": 13083,
+    "potassium": 12890,
+    "calcium": 13082,
+    "iron": 13087,
+    "vitamin_d": 10316,
+    "vitamin_a_rae": 11992,
+    "vitamin_c": 12457
+  }
+}

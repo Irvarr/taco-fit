@@ -1,179 +1,150 @@
 // lib/app/app_shell.dart
 //
-// Tab structure:
-//   0 — Today      (HomeScreen)
-//   1 — Nutrition  (NutritionScreen)
-//   2 — History    (HistoryScreen)
-//   3 — Goals      (ProfileScreen)
+// The three tabs. Back goes from any tab to the diary, then to today, and only
+// then leaves the app.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../core/diary_date.dart';
+import '../database/box_recovery.dart';
 import '../providers/meal_log_provider.dart';
+import '../screens/diary_screen.dart';
+import '../screens/goals_screen.dart';
 import '../screens/history_screen.dart';
-import '../screens/home_screen.dart';
-import '../screens/log_meal_screen.dart';
-import '../screens/nutrition_screen.dart';
-import '../screens/profile_screen.dart';
+import '../screens/settings_screen.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  /// Damaged files repaired while starting. The user is told once.
+  final List<BoxRecovery> recoveries;
+
+  const AppShell({super.key, this.recoveries = const <BoxRecovery>[]});
 
   @override
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
-  int _selectedIndex = 0;
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
+  static const int _diary = 0;
+  static const int _goals = 2;
 
-  static const List<Widget> _screens = [
-    HomeScreen(),
-    NutritionScreen(),
-    HistoryScreen(),
-    ProfileScreen(),
-  ];
+  int _tab = _diary;
 
-  void _onTabSelected(int index) {
-    if (index == 0 && _selectedIndex != 0) {
-      context.read<MealLogProvider>().resetToToday();
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    if (widget.recoveries.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _explainRecovery());
     }
-    setState(() => _selectedIndex = index);
-  }
-
-  void _openLogFood() {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const LogMealScreen()));
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _screens),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openLogFood,
-        backgroundColor: const Color(0xFFE8622A),
-        foregroundColor: Colors.white,
-        elevation: 4,
-        tooltip: 'Log Food',
-        icon: const Icon(Icons.add_rounded, size: 22),
-        label: const Text(
-          'Log Food',
-          style: TextStyle(fontWeight: FontWeight.w700),
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<MealLogProvider>().handleResume();
+    }
+  }
+
+  void _explainRecovery() {
+    if (!mounted) return;
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Some data was damaged'),
+        content: const Text(
+          'Part of the app’s storage could not be read. Everything readable '
+          'was kept, and a copy of the original file was saved. Please check '
+          'your recent days for anything missing.',
         ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: _AppBottomNav(
-        selectedIndex: _selectedIndex,
-        onTabSelected: _onTabSelected,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
       ),
     );
   }
-}
 
-class _AppBottomNav extends StatelessWidget {
-  final int selectedIndex;
-  final ValueChanged<int> onTabSelected;
+  void _openDay(DiaryDate day) {
+    context.read<MealLogProvider>().setActiveDay(day);
+    setState(() => _tab = _diary);
+  }
 
-  const _AppBottomNav({
-    required this.selectedIndex,
-    required this.onTabSelected,
-  });
+  void _select(int tab) {
+    // Tapping Diary while already on it returns to today.
+    if (tab == _diary && _tab == _diary) {
+      context.read<MealLogProvider>().goToToday();
+    }
+    FocusScope.of(context).unfocus();
+    setState(() => _tab = tab);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return BottomAppBar(
-      color: Colors.white,
-      elevation: 8,
-      shape: const CircularNotchedRectangle(),
-      notchMargin: 8,
-      child: SizedBox(
-        height: 72,
-        child: Row(
+    final onToday = context.select<MealLogProvider, bool>(
+      (log) => log.isViewingToday,
+    );
+    final settingsButton = IconButton(
+      tooltip: 'Settings',
+      icon: const Icon(Icons.settings_outlined),
+      onPressed: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+    );
+
+    return PopScope(
+      canPop: _tab == _diary && onToday,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_tab != _diary) {
+          setState(() => _tab = _diary);
+        } else {
+          context.read<MealLogProvider>().goToToday();
+        }
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: _tab,
           children: [
-            _NavItem(
-              index: 0,
-              selectedIndex: selectedIndex,
-              icon: Icons.home_outlined,
-              selectedIcon: Icons.home_rounded,
-              label: 'Today',
-              onTap: onTabSelected,
+            DiaryScreen(
+              settingsButton: settingsButton,
+              onOpenGoals: () => setState(() => _tab = _goals),
             ),
-            _NavItem(
-              index: 1,
-              selectedIndex: selectedIndex,
-              icon: Icons.pie_chart_outline_rounded,
-              selectedIcon: Icons.pie_chart_rounded,
-              label: 'Nutrition',
-              onTap: onTabSelected,
-            ),
-            const SizedBox(width: 124),
-            _NavItem(
-              index: 2,
-              selectedIndex: selectedIndex,
-              icon: Icons.history_outlined,
-              selectedIcon: Icons.history_rounded,
-              label: 'History',
-              onTap: onTabSelected,
-            ),
-            _NavItem(
-              index: 3,
-              selectedIndex: selectedIndex,
-              icon: Icons.track_changes_outlined,
-              selectedIcon: Icons.track_changes_rounded,
-              label: 'Goals',
-              onTap: onTabSelected,
-            ),
+            // Only built while showing: it reads the whole diary.
+            if (_tab == 1)
+              HistoryScreen(settingsButton: settingsButton, onOpenDay: _openDay)
+            else
+              const SizedBox.shrink(),
+            GoalsScreen(settingsButton: settingsButton),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  final int index;
-  final int selectedIndex;
-  final IconData icon;
-  final IconData selectedIcon;
-  final String label;
-  final ValueChanged<int> onTap;
-
-  const _NavItem({
-    required this.index,
-    required this.selectedIndex,
-    required this.icon,
-    required this.selectedIcon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final selected = index == selectedIndex;
-    final color = selected ? const Color(0xFFE8622A) : const Color(0xFF8A8A8E);
-
-    return Expanded(
-      child: InkWell(
-        onTap: () => onTap(index),
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(selected ? selectedIcon : icon, color: color, size: 24),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 11,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: _select,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.menu_book_outlined),
+              selectedIcon: Icon(Icons.menu_book_rounded),
+              label: 'Diary',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.bar_chart_rounded),
+              label: 'History',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.flag_outlined),
+              selectedIcon: Icon(Icons.flag_rounded),
+              label: 'Goals',
+            ),
+          ],
         ),
       ),
     );

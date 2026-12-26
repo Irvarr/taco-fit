@@ -18,7 +18,6 @@ import 'package:macro_taco/database/hive_setup.dart';
 import 'package:macro_taco/food/food_repository.dart';
 import 'package:macro_taco/models/meal_entry.dart';
 import 'package:macro_taco/services/catalog_installer.dart';
-import 'package:macro_taco/services/food_data_loader.dart';
 
 import '../support/catalog_fixture.dart';
 
@@ -42,7 +41,6 @@ void main() {
     root = Directory.systemTemp.createTempSync('taco_bootstrap_');
     catalogDirectory = Directory('${root.path}${Platform.pathSeparator}cat');
     _mockPathProvider(root);
-    FoodDataLoader.clearCache();
   });
 
   tearDown(() async {
@@ -91,7 +89,6 @@ void main() {
         BootstrapStage.hive,
         BootstrapStage.migrations,
         BootstrapStage.profile,
-        BootstrapStage.foodData,
         BootstrapStage.catalog,
       ]);
       result.catalogStatus!.close();
@@ -153,7 +150,6 @@ void main() {
       await HiveSetup.mealsBox.put(entry.id, entry);
 
       await Hive.close();
-      FoodDataLoader.clearCache();
       result = await boot(
         source: BytesCatalogSource(CatalogFixture.bytes(populateFts: false)),
       );
@@ -175,7 +171,6 @@ void main() {
       result.catalogStatus!.close();
 
       await Hive.close();
-      FoodDataLoader.clearCache();
       result = await boot(
         source: BytesCatalogSource(
           CatalogFixture.bytes(),

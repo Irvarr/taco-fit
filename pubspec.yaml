@@ -59,6 +59,7 @@ dependencies:
   # Already present transitively via hive_ce_flutter; declared directly because
   # this code imports it.
   path_provider: ^2.1.7
+  file_picker: ^13.6.3
 
 dev_dependencies:
   flutter_test:
@@ -74,4 +75,5 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/foods.json
+    - assets/catalog/food_catalog.db
+    - assets/catalog/catalog_version.txt

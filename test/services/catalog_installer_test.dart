@@ -288,7 +288,7 @@ class _ThrowingCatalogSource implements CatalogSource {
   String get description => 'a source that fails';
 
   @override
-  String? get declaredVersion => null;
+  Future<String?> readVersion() async => null;
 
   @override
   Future<Uint8List?> read() async => throw const FileSystemException('boom');

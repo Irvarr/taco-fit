@@ -11,10 +11,9 @@
 // FTS query, one servings query, one extended-nutrients query — never one per
 // food. At 25 results the N+1 shape would be 51 queries for the same data.
 //
-// RANKING happens in Dart rather than in the SQL expression the Phase 2
-// prototype used. The arithmetic is identical; doing it here means Phase 5 can
-// re-tune FoodSearchConfig against real USDA data without editing query
-// strings, which Phase 3 required while the weights remain provisional.
+// RANKING happens in Dart, over every match: see food_ranker.dart. The search
+// query fetches only what ranking needs; full rows are read for the page of
+// results that survives it.
 
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -23,8 +22,10 @@ import '../database/catalog_database.dart';
 import '../database/catalog_metadata.dart';
 import '../database/catalog_schema.dart';
 import 'catalog_food.dart';
+import 'food_ranker.dart';
 import 'food_repository.dart';
 import 'food_search_config.dart';
+import 'food_source.dart';
 import 'gtin.dart';
 import 'nutrient_amounts.dart';
 import 'serving.dart';
@@ -69,44 +70,81 @@ class SqliteFoodRepository implements FoodRepository {
 
   @override
   Future<List<CatalogFood>> search(String query, {int? limit}) async {
-    final normalized = SearchAliases.expand(
-      CatalogSchema.normalizeSearchText(query),
-    );
-    final tokens = normalized.split(' ').where((t) => t.isNotEmpty).toList();
-    if (tokens.isEmpty) return const <CatalogFood>[];
-
     final wanted = limit ?? config.resultLimit;
-    if (wanted <= 0) return const <CatalogFood>[];
+    final normalized = CatalogSchema.normalizeSearchText(query);
+    if (normalized.isEmpty || wanted <= 0) return const <CatalogFood>[];
 
+    final variants = <RankedQuery>[
+      for (final phrase in SearchAliases.variants(normalized))
+        RankedQuery(phrase.split(' ')),
+    ];
+
+    var ranked = _match(variants, ' AND ');
+    if (ranked.isEmpty && variants.first.tokens.length > 1) {
+      // Nothing has every word. Showing foods with some of them beats an empty
+      // screen for "grilled cheese sandwhich".
+      ranked = _match(variants, ' OR ');
+    }
+
+    final selected = _dedupe(ranked, wanted);
+    if (selected.isEmpty) return const <CatalogFood>[];
+    final keys = <int>[for (final s in selected) s.row['key'] as int];
+    final byKey = <int, Row>{
+      for (final row in _select(
+        '$_selectFood WHERE f.key IN (${_placeholders(keys.length)})',
+        keys,
+      ))
+        row['key'] as int: row,
+    };
+    return _hydrate(<Row>[for (final key in keys) byKey[key]!]);
+  }
+
+  /// Every match for any of [variants], best first.
+  List<_ScoredRow> _match(List<RankedQuery> variants, String joiner) {
     final ResultSet rows;
     try {
       rows = _select(_searchSql, <Object?>[
-        _matchExpression(tokens),
-        config.candidateLimit(wanted),
+        variants
+            .map((v) => '(${_matchExpression(v.tokens, joiner)})')
+            .join(' OR '),
+        config.candidateLimit,
       ]);
     } on SqliteException {
       // A query FTS5 cannot parse is a bad query, not a broken catalogue.
       // Tokens are quoted below, so this should be unreachable; returning
       // nothing beats propagating a parse error into a search field.
-      return const <CatalogFood>[];
+      return const <_ScoredRow>[];
     }
 
+    final ranker = FoodRanker(config);
     final scored = <_ScoredRow>[];
     for (final row in rows) {
-      scored.add(_ScoredRow(row, _score(row, normalized)));
+      var best = double.negativeInfinity;
+      for (final variant in variants) {
+        final score = ranker.score(
+          query: variant,
+          name: '${row['name']}',
+          searchName: '${row['search_name']}',
+          bm25: _toDouble(row['bm25_score']) ?? 0,
+          quality: _toDouble(row['data_quality']) ?? 0,
+        );
+        if (score > best) best = score;
+      }
+      scored.add(_ScoredRow(row, best));
     }
-    scored.sort((a, b) => b.score.compareTo(a.score));
-
-    final selected = _dedupe(scored, wanted);
-    return _hydrate(selected.map((s) => s.row).toList());
+    // Name as tie-break, so the same query always gives the same order.
+    scored.sort((a, b) {
+      final byScore = b.score.compareTo(a.score);
+      return byScore != 0
+          ? byScore
+          : '${a.row['name']}'.compareTo('${b.row['name']}');
+    });
+    return scored;
   }
 
   static const String _searchSql = '''
-SELECT f.key, f.id, f.source, f.source_ref, f.name, f.search_name, f.brand,
-       f.category, f.barcode, f.base_unit, f.kcal_100, f.protein_100,
-       f.carb_100, f.fat_100, f.processing_level, f.data_quality,
-       f.archived, f.superseded_by, f.catalog_version,
-       bm25(food_fts) AS bm25_score
+SELECT f.key, f.source, f.name, f.search_name, f.brand, f.data_quality,
+       f.kcal_100, bm25(food_fts) AS bm25_score
 FROM food_fts
 JOIN food f ON f.key = food_fts.rowid
 WHERE food_fts MATCH ?
@@ -115,55 +153,50 @@ WHERE food_fts MATCH ?
 ORDER BY bm25_score
 LIMIT ?''';
 
-  /// Builds the FTS5 MATCH expression: every token required, the last one a
-  /// prefix so results narrow as the user types.
+  /// Builds an FTS5 MATCH expression, the last token a prefix so results
+  /// narrow as the user types.
   ///
   /// Tokens are quoted, which is what keeps FTS5 operators someone types into
   /// a search field ("AND", "NEAR", "*", '"') from being interpreted as query
   /// syntax.
-  String _matchExpression(List<String> tokens) {
+  String _matchExpression(List<String> tokens, String joiner) {
     final parts = <String>[];
     for (var i = 0; i < tokens.length; i++) {
       final quoted = '"${tokens[i].replaceAll('"', '""')}"';
       final isLast = i == tokens.length - 1;
       parts.add(isLast && config.prefixLastToken ? '$quoted*' : quoted);
     }
-    return parts.join(' AND ');
+    return parts.join(joiner);
   }
 
-  /// bm25 is negative in SQLite, more negative being a better match, so it is
-  /// negated before the priors and boosts are added.
-  double _score(Row row, String normalizedQuery) {
-    final bm25 = _toDouble(row['bm25_score']) ?? 0.0;
-    final searchName = '${row['search_name']}';
-    final quality = _toDouble(row['data_quality']) ?? 0.0;
-
-    var score = -bm25 + (quality / 100.0) * config.sourcePriorWeight;
-    if (searchName == normalizedQuery) {
-      score += config.exactMatchBoost;
-    } else if (searchName.startsWith(normalizedQuery)) {
-      score += config.prefixMatchBoost;
-    }
-    return score;
-  }
-
-  /// Collapses branded near-duplicates, keeping the best-scoring one.
+  /// Removes repeats of the same food, keeping the best-ranked one.
   ///
-  /// Branded only, and a safety net only: import-time GTIN collapse does the
-  /// real work. Generic foods are never collapsed — "Chicken, breast, raw" and
-  /// "Chicken, breast, cooked" share their leading words and are different
-  /// foods.
+  /// Two kinds exist. The USDA datasets overlap, so "Broccoli, raw" appears
+  /// under the same name in more than one with almost the same calories. And
+  /// branded products repeat per package size, matched on brand plus leading
+  /// words. Generic foods are only ever collapsed on the whole name: "Chicken,
+  /// breast, raw" and "Chicken, breast, cooked" are different foods.
   List<_ScoredRow> _dedupe(List<_ScoredRow> scored, int limit) {
     final out = <_ScoredRow>[];
-    final seen = <String>{};
+    final brandedSeen = <String>{};
+    final energyByName = <String, List<double>>{};
     for (final candidate in scored) {
       if (out.length >= limit) break;
-      if (config.dedupeEnabled &&
-          '${candidate.row['source']}' == 'usda_branded') {
-        final words = '${candidate.row['search_name']}'.split(' ');
-        final head = words.take(config.dedupeNameWords).join(' ');
-        final key = '${candidate.row['brand'] ?? ''}|$head';
-        if (!seen.add(key)) continue;
+      if (config.dedupeEnabled) {
+        final name = '${candidate.row['search_name']}';
+        if (candidate.row['source'] == FoodSource.usdaBranded) {
+          final head = name.split(' ').take(config.dedupeNameWords).join(' ');
+          if (!brandedSeen.add('${candidate.row['brand'] ?? ''}|$head')) {
+            continue;
+          }
+        } else {
+          final energy = _toDouble(candidate.row['kcal_100']) ?? -1;
+          final same = energyByName.putIfAbsent(name, () => <double>[]);
+          if (same.any((e) => (e - energy).abs() <= 5 + e.abs() * 0.05)) {
+            continue;
+          }
+          same.add(energy);
+        }
       }
       out.add(candidate);
     }

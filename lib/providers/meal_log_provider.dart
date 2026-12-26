@@ -1,214 +1,229 @@
 // lib/providers/meal_log_provider.dart
 //
-// MealLogProvider is the single source of truth for everything meal-related:
-//   - The active diary day's logged meals
-//   - That day's running macro totals
-//   - The "active day" concept (supports viewing past days)
-//   - All meal CRUD (log, update, delete, re-log)
+// The diary: which day is on screen, what was eaten that day, and every way of
+// changing it.
 //
-// Screens never touch MealRepository or HiveSetup directly.
-// They call methods here and listen for notifyListeners().
-//
-// MacroTotals is defined in this file because it is tightly coupled
-// to MealLogProvider and has no other consumers.
+// Every write goes to the repository first and then re-reads the day, so what
+// is on screen is always what is stored. Writes throw if storage fails; the
+// caller tells the user, because a meal that silently was not saved is the one
+// thing a diary must not do.
 
 import 'package:flutter/foundation.dart';
 
 import '../core/diary_date.dart';
 import '../core/ids.dart';
-import '../models/food.dart';
+import '../food/catalog_food.dart';
+import '../food/portion.dart';
 import '../models/meal_entry.dart';
 import '../repositories/meal_repository.dart';
 import '../services/day_aggregation.dart';
 
-// ─── MacroTotals value object ────────────────────────────────────────────────
-// Immutable snapshot of summed macros. Rebuilt on every notifyListeners().
-// Using a value object (not raw fields on the provider) makes it easy to
-// pass as a single argument to widgets and compare with == in tests.
-
-class MacroTotals {
-  final double calories;
-  final double protein;
-  final double carbs;
-  final double fats;
-
-  const MacroTotals({
-    this.calories = 0,
-    this.protein = 0,
-    this.carbs = 0,
-    this.fats = 0,
-  });
-
-  /// Returns a zeroed-out MacroTotals — used as the initial state.
-  static const MacroTotals zero = MacroTotals();
-
-  @override
-  String toString() =>
-      'MacroTotals(${calories.toStringAsFixed(0)} kcal | P:${protein.toStringAsFixed(1)}g C:${carbs.toStringAsFixed(1)}g F:${fats.toStringAsFixed(1)}g)';
-}
-
-// ─── MealLogProvider ─────────────────────────────────────────────────────────
-
 class MealLogProvider extends ChangeNotifier {
   final MealRepository _repository;
   final IdGenerator _newId;
+  final DateTime Function() _now;
 
   DiaryDate _activeDay;
-  List<MealEntry> _todaysMeals = [];
-  MacroTotals _totals = MacroTotals.zero;
+  DiaryDate _lastKnownToday;
+  DayAggregation _day = DayAggregation.empty;
 
-  MealLogProvider({MealRepository? repository, IdGenerator? idGenerator})
-    : _repository = repository ?? MealRepository(),
-      _newId = idGenerator ?? Ids.newId,
-      _activeDay = DiaryDate.today() {
-    // Load meals for today immediately on construction.
+  // The diary indexed by day, rebuilt only when it changes, so moving between
+  // days does not rescan it.
+  Map<DiaryDate, List<MealEntry>>? _history;
+  List<MealEntry>? _recents;
+
+  MealLogProvider({
+    MealRepository? repository,
+    IdGenerator? idGenerator,
+    DateTime Function()? now,
+  }) : _repository = repository ?? MealRepository(),
+       _newId = idGenerator ?? Ids.newId,
+       _now = now ?? DateTime.now,
+       _activeDay = DiaryDate.today(now?.call()),
+       _lastKnownToday = DiaryDate.today(now?.call()) {
     _refresh();
   }
 
-  // ─── Public getters ───────────────────────────────────────────────────────
+  // ─── State ────────────────────────────────────────────────────────────────
 
-  /// The diary date currently being viewed.
+  DiaryDate get today => DiaryDate.today(_now());
+
   DiaryDate get activeDay => _activeDay;
 
-  /// Whether activeDay is today's actual calendar date.
-  bool get isViewingToday => _activeDay == DiaryDate.today();
+  bool get isViewingToday => _activeDay == today;
 
-  /// Immutable list of meals for the active day, oldest → newest.
-  List<MealEntry> get todaysMeals => List.unmodifiable(_todaysMeals);
+  /// Entries for [activeDay], oldest first.
+  List<MealEntry> get meals => _day.allEntries;
 
-  /// Running macro totals for the active day.
-  MacroTotals get totals => _totals;
+  /// Totals and meal groups for [activeDay].
+  DayAggregation get day => _day;
 
-  /// Full day aggregation — totals + per-category breakdown + macro %.
-  /// Computed on demand; cheap (single list pass).
-  DayAggregation get dayAggregation => DayAggregation.from(_todaysMeals);
+  bool get isEmpty => meals.isEmpty;
 
-  /// True if no meals have been logged for the active day.
-  bool get isEmpty => _todaysMeals.isEmpty;
+  /// Every entry by day, newest day and newest entry first.
+  Map<DiaryDate, List<MealEntry>> get history =>
+      _history ??= _repository.getMealsGroupedByDate();
 
-  // ─── Meal CRUD ────────────────────────────────────────────────────────────
+  /// The latest entry for each distinct food, newest first.
+  List<MealEntry> get recents {
+    final cached = _recents;
+    if (cached != null) return cached;
+    final seen = <String>{};
+    final out = <MealEntry>[];
+    for (final entry in _repository.getAllMeals()) {
+      final key = entry.isQuickAdd
+          ? 'quick|${entry.foodName}|${entry.calories}'
+          : entry.foodId;
+      if (seen.add(key)) out.add(entry);
+      if (out.length == 40) break;
+    }
+    return _recents = List.unmodifiable(out);
+  }
 
-  /// Log a new meal from a [Food] reference, a gram weight, and a category.
-  /// This is the primary entry point from the LogMealScreen.
-  ///
-  /// [diaryDate] defaults to today, which preserves the app's existing
-  /// behaviour: the Log Food action always writes to the current day, even
-  /// while a past day is on screen. A future phase that lets the user pick the
-  /// target day passes it explicitly instead of changing this default.
-  Future<void> logMeal(
-    Food food,
-    double grams, {
+  // ─── Changing the diary ───────────────────────────────────────────────────
+
+  /// Logs [portion] of [food] on [diaryDate], or on the day in view.
+  Future<MealEntry> logFood(
+    CatalogFood food,
+    Portion portion, {
     required String category,
     DiaryDate? diaryDate,
   }) async {
-    final now = DateTime.now();
-    final entry = MealEntry(
+    final entry = MealEntry.fromFood(
       id: _newId(),
-      foodId: food.id,
-      foodName: food.name,
-      grams: grams,
-      calories: food.caloriesForGrams(grams),
-      protein: food.proteinForGrams(grams),
-      carbs: food.carbsForGrams(grams),
-      fats: food.fatsForGrams(grams),
-      processingLevel: food.processingLevel,
-      loggedAt: now,
+      food: food,
+      portion: portion,
       category: category,
-      diaryDateIso: (diaryDate ?? DiaryDate.fromDateTime(now)).iso,
+      diaryDate: diaryDate ?? _activeDay,
+      loggedAt: _now(),
     );
-
     await _repository.addMeal(entry);
-    _refresh();
+    _changed();
+    return entry;
   }
 
-  /// Replace an existing entry with an edited copy, stamping [updatedAt].
-  ///
-  /// [updated] must come from MealEntry.copyWith so the record ID is
-  /// preserved. No screen calls this yet; it is the seam a future edit UI
-  /// builds on.
-  Future<void> updateMeal(MealEntry updated) async {
-    await _repository.updateMeal(updated.copyWith(updatedAt: DateTime.now()));
-    _refresh();
-  }
-
-  /// Re-log a previously logged meal with the same food and gram weight.
-  /// Used by the history screen's re-log button.
-  /// Always logs to TODAY regardless of which day the original entry was on.
-  Future<void> reLogMeal(MealEntry original) async {
-    final now = DateTime.now();
-    final today = DiaryDate.fromDateTime(now);
+  /// Logs calories, and optionally macros, with no food behind them.
+  Future<MealEntry> quickAdd({
+    required String name,
+    required double calories,
+    double protein = 0,
+    double carbs = 0,
+    double fats = 0,
+    required String category,
+    DiaryDate? diaryDate,
+  }) async {
     final entry = MealEntry(
       id: _newId(),
-      foodId: original.foodId,
-      foodName: original.foodName,
-      grams: original.grams,
-      calories: original.calories,
-      protein: original.protein,
-      carbs: original.carbs,
-      fats: original.fats,
-      processingLevel: original.processingLevel,
-      loggedAt: now, // ← always stamps as now
-      category: original.category, // preserve original category
-      diaryDateIso: today.iso,
+      foodId: MealEntry.quickAddFoodId,
+      foodName: name.trim().isEmpty ? 'Quick add' : name.trim(),
+      grams: 0,
+      calories: calories,
+      protein: protein,
+      carbs: carbs,
+      fats: fats,
+      processingLevel: MealEntry.processingUnknown,
+      loggedAt: _now(),
+      category: category,
+      diaryDateIso: (diaryDate ?? _activeDay).iso,
     );
-
     await _repository.addMeal(entry);
-
-    // If we were viewing a past day, snap back to today so the user sees
-    // their freshly re-logged entry immediately.
-    _activeDay = today;
-    _refresh();
+    _changed();
+    return entry;
   }
 
-  /// Delete a meal entry by its record ID.
+  /// Copies [entries] onto [to], optionally into one [category]. Originals are
+  /// left alone. Returns the copies, so the caller can offer to undo.
+  Future<List<MealEntry>> copyEntries(
+    Iterable<MealEntry> entries, {
+    required DiaryDate to,
+    String? category,
+  }) async {
+    final now = _now();
+    final copies = <MealEntry>[
+      for (final e in entries)
+        MealEntry(
+          id: _newId(),
+          foodId: e.foodId,
+          foodName: e.foodName,
+          grams: e.grams,
+          calories: e.calories,
+          protein: e.protein,
+          carbs: e.carbs,
+          fats: e.fats,
+          processingLevel: e.processingLevel,
+          loggedAt: now,
+          category: category ?? e.category,
+          diaryDateIso: to.iso,
+          nutrients: e.nutrients,
+          servingQuantity: e.servingQuantity,
+          servingUnit: e.servingUnit,
+        ),
+    ];
+    await _repository.addMeals(copies);
+    _changed();
+    return copies;
+  }
+
+  /// Replaces a stored entry, stamping the edit.
+  Future<void> updateMeal(MealEntry updated) async {
+    await _repository.updateMeal(updated.copyWith(updatedAt: _now()));
+    _changed();
+  }
+
   Future<void> deleteMeal(String id) async {
     await _repository.deleteMeal(id);
-    _refresh();
+    _changed();
   }
 
-  // ─── Day navigation ───────────────────────────────────────────────────────
+  Future<void> deleteMeals(Iterable<String> ids) async {
+    for (final id in ids) {
+      await _repository.deleteMeal(id);
+    }
+    _changed();
+  }
 
-  /// Switch the active diary day (used to preview a past day).
+  /// Puts back an entry exactly as it was, for undo.
+  Future<void> restoreMeal(MealEntry entry) async {
+    await _repository.addMeal(entry);
+    _changed();
+  }
+
+  // ─── Moving between days ──────────────────────────────────────────────────
+
   void setActiveDay(DiaryDate day) {
     if (day == _activeDay) return;
     _activeDay = day;
     _refresh();
   }
 
-  /// Snap back to today (e.g. on bottom nav tap to Home).
-  void resetToToday() {
-    _activeDay = DiaryDate.today();
+  void goToToday() => setActiveDay(today);
+
+  /// Call when the app comes back to the foreground. If midnight passed while
+  /// today was on screen, moves on to the new day; otherwise breakfast would
+  /// land on yesterday.
+  void handleResume() {
+    final now = today;
+    if (now == _lastKnownToday) return;
+    final wasViewingToday = _activeDay == _lastKnownToday;
+    _lastKnownToday = now;
+    if (wasViewingToday) _activeDay = now;
     _refresh();
   }
 
-  // ─── History ─────────────────────────────────────────────────────────────
+  /// Re-reads everything, for example after a restore.
+  void reload() => _changed();
 
-  /// All meals grouped by diary date for the HistoryScreen.
-  /// Map is ordered newest date first.
-  Map<DiaryDate, List<MealEntry>> getHistory() {
-    return _repository.getMealsGroupedByDate();
+  // ─── Private ──────────────────────────────────────────────────────────────
+
+  void _changed() {
+    _history = null;
+    _recents = null;
+    _refresh();
   }
 
-  // ─── Private ─────────────────────────────────────────────────────────────
-
-  /// Reload meals from storage for the active day and recompute totals.
   void _refresh() {
-    _todaysMeals = _repository.getMealsForDate(_activeDay);
-    _totals = _computeTotals(_todaysMeals);
+    final entries = history[_activeDay] ?? const <MealEntry>[];
+    _day = DayAggregation.from(entries.reversed.toList());
     notifyListeners();
-  }
-
-  /// Sum macros across a list of entries.
-  static MacroTotals _computeTotals(List<MealEntry> meals) {
-    if (meals.isEmpty) return MacroTotals.zero;
-
-    double cal = 0, pro = 0, carb = 0, fat = 0;
-    for (final m in meals) {
-      cal += m.calories;
-      pro += m.protein;
-      carb += m.carbs;
-      fat += m.fats;
-    }
-    return MacroTotals(calories: cal, protein: pro, carbs: carb, fats: fat);
   }
 }

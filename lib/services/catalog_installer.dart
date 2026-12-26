@@ -36,7 +36,7 @@ abstract interface class CatalogSource {
   /// the candidate before comparing, and discards it if it turns out to match
   /// what is already installed. Declaring it is purely an optimisation — it
   /// avoids copying tens of megabytes on every cold start.
-  String? get declaredVersion;
+  Future<String?> readVersion();
 
   /// The catalogue bytes, or null when this source has nothing to offer.
   Future<Uint8List?> read();
@@ -44,22 +44,29 @@ abstract interface class CatalogSource {
 
 /// The catalogue shipped inside the app bundle.
 ///
-/// Phase 5's build pipeline produces the asset. Until it exists [read] returns
-/// null and the app runs with no catalogue — the same path a device takes when
-/// an install fails, so the degraded case is exercised rather than theoretical.
+/// Written by tool/build_catalog.dart, along with the small version file.
 class BundledCatalogSource implements CatalogSource {
   /// Asset path the build pipeline writes to.
   static const String assetPath = 'assets/catalog/food_catalog.db';
+
+  /// Holds just the catalogue version, so a normal start can tell the
+  /// installed copy is current without loading megabytes to find out.
+  static const String versionAssetPath = 'assets/catalog/catalog_version.txt';
 
   const BundledCatalogSource();
 
   @override
   String get description => 'bundled asset $assetPath';
 
-  /// Unknown: the bundled version lives in the file's own `catalog_meta`, so
-  /// declaring it here would be a second place to keep in sync.
   @override
-  String? get declaredVersion => null;
+  Future<String?> readVersion() async {
+    try {
+      final version = (await rootBundle.loadString(versionAssetPath)).trim();
+      return version.isEmpty ? null : version;
+    } catch (_) {
+      return null; // The installer falls back to reading the catalogue itself.
+    }
+  }
 
   @override
   Future<Uint8List?> read() async {
@@ -81,7 +88,6 @@ class BytesCatalogSource implements CatalogSource {
   @override
   final String description;
 
-  @override
   final String? declaredVersion;
 
   const BytesCatalogSource(
@@ -89,6 +95,9 @@ class BytesCatalogSource implements CatalogSource {
     this.description = 'in-memory catalogue',
     this.declaredVersion,
   });
+
+  @override
+  Future<String?> readVersion() async => declaredVersion;
 
   @override
   Future<Uint8List?> read() async => bytes;
@@ -175,7 +184,7 @@ class CatalogInstaller {
 
     // Fast path: the source already told us which build it carries and we have
     // it. Avoids copying the whole file on every cold start.
-    final declared = source.declaredVersion;
+    final declared = await source.readVersion();
     if (liveIsUsable && declared != null && declared == liveVersion) {
       return CatalogInstallResult(
         outcome: CatalogInstallOutcome.alreadyCurrent,

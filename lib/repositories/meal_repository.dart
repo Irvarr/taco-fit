@@ -24,14 +24,19 @@ class MealRepository {
     await HiveSetup.mealsBox.put(entry.id, entry);
   }
 
+  /// Stores several entries as one write.
+  Future<void> addMeals(Iterable<MealEntry> entries) async {
+    await HiveSetup.mealsBox.putAll(<String, MealEntry>{
+      for (final entry in entries) entry.id: entry,
+    });
+  }
+
   /// Replace an existing meal entry with an edited copy.
   ///
   /// Immutable replacement: [updated] must be a copyWith-derived entry that
   /// keeps the original [MealEntry.id], because that ID is the storage key.
   /// Throws StateError if no entry with that ID exists, since silently
   /// inserting a "new" record under an edit call would hide a real bug.
-  ///
-  /// The edit UI is not built yet; this is the persistence seam it will use.
   Future<void> updateMeal(MealEntry updated) async {
     final box = HiveSetup.mealsBox;
     if (!box.containsKey(updated.id)) {
@@ -69,12 +74,13 @@ class MealRepository {
 
   /// Meals grouped by diary date, newest date first.
   Map<DiaryDate, List<MealEntry>> getMealsGroupedByDate() {
-    final all = getAllMeals(); // already newest-first
     final grouped = <DiaryDate, List<MealEntry>>{};
-
-    for (final entry in all) {
+    for (final entry in getAllMeals()) {
       grouped.putIfAbsent(entry.diaryDate, () => []).add(entry);
     }
-    return grouped;
+    // Ordered by the day itself: food logged today for last week belongs to
+    // last week, however recently it was typed in.
+    final days = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
+    return <DiaryDate, List<MealEntry>>{for (final d in days) d: grouped[d]!};
   }
 }

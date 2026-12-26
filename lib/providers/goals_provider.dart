@@ -4,13 +4,17 @@ import 'package:flutter/foundation.dart';
 
 import '../models/user_goals.dart';
 import '../repositories/goals_repository.dart';
+import '../repositories/settings_repository.dart';
 
 class GoalsProvider extends ChangeNotifier {
   final GoalsRepository _repository;
   late UserGoals _goals;
 
-  GoalsProvider({GoalsRepository? repository})
-    : _repository = repository ?? GoalsRepository() {
+  final SettingsRepository _settings;
+
+  GoalsProvider({GoalsRepository? repository, SettingsRepository? settings})
+    : _repository = repository ?? GoalsRepository(),
+      _settings = settings ?? SettingsRepository() {
     _goals = _repository.getGoals().normalized();
   }
 
@@ -39,9 +43,28 @@ class GoalsProvider extends ChangeNotifier {
 
   // ─── Write ────────────────────────────────────────────────────────────────
 
+  /// Stores [updated], then shows it: the screen never claims goals were saved
+  /// when they were not.
   Future<void> saveGoals(UserGoals updated) async {
-    _goals = updated.synced();
-    await _repository.saveGoals(_goals);
+    final synced = updated.synced();
+    await _repository.saveGoals(synced);
+    _goals = synced;
+    if (!reviewed) await _settings.setGoalsReviewed();
+    notifyListeners();
+  }
+
+  /// Whether the user has looked at their goals. Until then the diary points
+  /// out that the numbers are only a starting point.
+  bool get reviewed => _settings.goalsReviewed;
+
+  Future<void> markReviewed() async {
+    await _settings.setGoalsReviewed();
+    notifyListeners();
+  }
+
+  /// Re-reads stored goals, for example after a restore.
+  void reload() {
+    _goals = _repository.getGoals().normalized();
     notifyListeners();
   }
 

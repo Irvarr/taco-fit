@@ -28,6 +28,7 @@ class HiveSetup {
   static const String _goalsBoxName = 'goals';
   static const String _appMetaBoxName = 'app_meta';
   static const String _foodSnapshotsBoxName = 'food_snapshots';
+  static const String _customFoodsBoxName = 'custom_foods';
 
   // ─── Init ─────────────────────────────────────────────────────────────────
 
@@ -94,6 +95,7 @@ class HiveSetup {
     await open<UserGoals>(_goalsBoxName);
     await open<dynamic>(_appMetaBoxName);
     await open<FoodReferenceSnapshot>(_foodSnapshotsBoxName);
+    await open<FoodReferenceSnapshot>(_customFoodsBoxName);
   }
 
   // ─── Box accessors ────────────────────────────────────────────────────────
@@ -117,6 +119,13 @@ class HiveSetup {
   /// cleared when the catalogue is.
   static Box<FoodReferenceSnapshot> get foodSnapshotsBox =>
       Hive.box<FoodReferenceSnapshot>(_foodSnapshotsBoxName);
+
+  /// Foods the user created, keyed by `custom:<uuid>`.
+  ///
+  /// The same record type as [foodSnapshotsBox], in its own box because these
+  /// are the only copy: a snapshot can be captured again, a custom food cannot.
+  static Box<FoodReferenceSnapshot> get customFoodsBox =>
+      Hive.box<FoodReferenceSnapshot>(_customFoodsBoxName);
 
   // ─── Teardown (tests / dev only) ─────────────────────────────────────────
   static Future<void> closeAll() async {

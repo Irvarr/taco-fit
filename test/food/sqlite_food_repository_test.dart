@@ -9,9 +9,8 @@
 //   * what goes in is user-typed text, so FTS5 operator syntax must not reach
 //     the query parser and a missing nutrient must not become a zero.
 //
-// Ranking assertions are deliberately about ORDER, not about scores. The
-// weights are provisional until Phase 5 measures them against real USDA data;
-// asserting exact scores would just pin down numbers that are meant to move.
+// Ranking assertions are about ORDER, not scores. Ranking on the real catalogue
+// is covered by catalog_search_quality_test.dart.
 
 import 'dart:io';
 
@@ -171,8 +170,12 @@ void main() {
         );
 
         // Digits are kept, because real product names are full of them
-        // ("Fairlife 2% Milk"), so a stray one narrows rather than vanishing.
-        expect(await repository.search('chicken^2'), isEmpty);
+        // ("Fairlife 2% Milk"). No food has both words here, so this falls
+        // back to foods with either rather than showing nothing.
+        expect(
+          idsOf(await repository.search('chicken^2')),
+          contains(CatalogFixture.chickenBreastRaw),
+        );
       },
     );
 
@@ -446,15 +449,15 @@ void main() {
   });
 
   group('hydration cost', () {
-    test('a page of results costs three queries, not one per food', () async {
+    test('a page of results costs four queries, not one per food', () async {
       final before = repository.queryCount;
       final results = await repository.search('greek');
 
       expect(results.length, greaterThan(1));
       expect(
         repository.queryCount - before,
-        3,
-        reason: 'search + servings + nutrients; anything more is N+1',
+        4,
+        reason: 'match + foods + servings + nutrients; more is N+1',
       );
     });
 

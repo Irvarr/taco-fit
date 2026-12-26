@@ -1,115 +1,64 @@
 // lib/food/food_search_config.dart
 //
-// Runtime search parameters, in one place because none of them are settled.
+// Search parameters and query rewrites, in one place.
 //
-// Every default here was tuned against a synthetic FDC-shaped corpus, because
-// the real bulk data could not be downloaded when the architecture was
-// researched. Phase 3 required these stay configurable until real data exists;
-// they are values, not constants, so Phase 5 can re-tune without touching
-// query code. See docs/food_architecture_review.md §4.
+// The weights were tuned on the real USDA catalogue against the everyday
+// queries in test/food/catalog_search_quality_test.dart. They are fields, not
+// constants, so an experiment does not need to edit ranking code.
 
-/// Weights and limits for catalogue search.
+/// Weights and limits for catalogue search. See FoodRanker for what each does.
 class FoodSearchConfig {
-  /// Results per page. 25 fills a screen with room to scroll; deeper paging is
-  /// available but rarely useful.
+  /// Results per page. 25 fills a screen with room to scroll.
   final int resultLimit;
 
-  /// How hard the source prior pushes lab-analysed foods above branded labels.
+  /// How many matches are ranked before the page is cut.
   ///
-  /// Added to bm25, whose spread across a result set was measured at roughly
-  /// 1.4, so a weight of this order reorders results without swamping
-  /// relevance. Sweeping it from 0 to 16 moved targets found from 12/19 to
-  /// 14/19 — real but modest.
+  /// This is a ceiling, not a multiple of the page size. An earlier version
+  /// ranked only the top 100 by bm25, so a plain food that bm25 placed lower
+  /// could never surface. The broadest real query matches under 1,500 foods.
+  final int candidateLimit;
+
   final double sourcePriorWeight;
-
-  /// Bonus when the whole normalised name equals the query.
+  final double bm25Weight;
+  final double wholeWordBoost;
+  final double leadingMatchBoost;
   final double exactMatchBoost;
-
-  /// Bonus when the name starts with the query.
-  final double prefixMatchBoost;
+  final double plainFoodBoost;
+  final double extraWordPenalty;
+  final double derivativePenalty;
+  final double restaurantPenalty;
 
   /// Collapse branded near-duplicates in results.
-  ///
-  /// A safety net only: import-time collapse does the real work. Measured
-  /// removing up to 22 duplicates from a single 25-result page before
-  /// import-time dedup existed.
   final bool dedupeEnabled;
 
   /// Leading name words that, with the brand, identify a duplicate.
-  ///
-  /// Lower is more aggressive and risks merging genuinely different products;
-  /// higher lets more near-identical rows through.
   final int dedupeNameWords;
 
-  /// Treat the final query token as a prefix so results narrow as the user
-  /// types.
+  /// Treat the final query word as a prefix so results narrow while typing.
   final bool prefixLastToken;
-
-  /// How many bm25-ranked rows to pull per requested result before re-ranking.
-  ///
-  /// The source prior and the boosts can reorder deeply — a generic food can
-  /// enter the FTS ordering below the requested limit and still belong on the
-  /// first page — and dedup removes rows after the fact. Fetching only
-  /// [resultLimit] rows would make both invisible. Bounded so a wide query
-  /// cannot pull an unbounded set.
-  final int candidateMultiplier;
 
   const FoodSearchConfig({
     this.resultLimit = 25,
-    this.sourcePriorWeight = 4.0,
-    this.exactMatchBoost = 6.0,
-    this.prefixMatchBoost = 2.5,
+    this.candidateLimit = 2000,
+    this.sourcePriorWeight = 1.0,
+    this.bm25Weight = 0.1,
+    this.wholeWordBoost = 4.0,
+    this.leadingMatchBoost = 3.0,
+    this.exactMatchBoost = 2.0,
+    this.plainFoodBoost = 1.0,
+    this.extraWordPenalty = 0.3,
+    this.derivativePenalty = 1.5,
+    this.restaurantPenalty = 3.0,
     this.dedupeEnabled = true,
     this.dedupeNameWords = 3,
     this.prefixLastToken = true,
-    this.candidateMultiplier = 4,
   });
-
-  /// Rows to ask SQLite for when [limit] results are wanted.
-  int candidateLimit(int limit) {
-    final wanted = limit * (candidateMultiplier < 1 ? 1 : candidateMultiplier);
-    return wanted > 500 ? 500 : wanted;
-  }
-
-  FoodSearchConfig copyWith({
-    int? resultLimit,
-    double? sourcePriorWeight,
-    double? exactMatchBoost,
-    double? prefixMatchBoost,
-    bool? dedupeEnabled,
-    int? dedupeNameWords,
-    bool? prefixLastToken,
-    int? candidateMultiplier,
-  }) {
-    return FoodSearchConfig(
-      resultLimit: resultLimit ?? this.resultLimit,
-      sourcePriorWeight: sourcePriorWeight ?? this.sourcePriorWeight,
-      exactMatchBoost: exactMatchBoost ?? this.exactMatchBoost,
-      prefixMatchBoost: prefixMatchBoost ?? this.prefixMatchBoost,
-      dedupeEnabled: dedupeEnabled ?? this.dedupeEnabled,
-      dedupeNameWords: dedupeNameWords ?? this.dedupeNameWords,
-      prefixLastToken: prefixLastToken ?? this.prefixLastToken,
-      candidateMultiplier: candidateMultiplier ?? this.candidateMultiplier,
-    );
-  }
-
-  Map<String, dynamic> toJson() => <String, dynamic>{
-    'resultLimit': resultLimit,
-    'sourcePriorWeight': sourcePriorWeight,
-    'exactMatchBoost': exactMatchBoost,
-    'prefixMatchBoost': prefixMatchBoost,
-    'dedupeEnabled': dedupeEnabled,
-    'dedupeNameWords': dedupeNameWords,
-    'prefixLastToken': prefixLastToken,
-    'candidateMultiplier': candidateMultiplier,
-  };
 }
 
-/// Query rewrites for compound words the source spells as two tokens.
+/// Other ways to say the same food.
 ///
-/// Deliberately a small curated map, not a speller and not general NLP.
-/// "ribeye" never matches "Beef, rib eye steak, ..." without this — measured
-/// as the difference between no match and rank 1.
+/// A small curated map, not a speller. Each phrase is searched as well as, not
+/// instead of, what was typed: USDA itself writes both "ribeye" and "rib eye".
 ///
 /// Lives in code rather than the database so a bad entry is fixed in a normal
 /// release instead of requiring a catalogue rebuild.
@@ -119,7 +68,6 @@ class SearchAliases {
   static const Map<String, String> aliases = <String, String>{
     'ribeye': 'rib eye',
     'porkchop': 'pork chop',
-    'cheeseburger': 'cheese burger',
     'eggwhite': 'egg white',
     'eggwhites': 'egg white',
     'peanutbutter': 'peanut butter',
@@ -127,19 +75,40 @@ class SearchAliases {
     'sourcream': 'sour cream',
     'oliveoil': 'olive oil',
     'wholewheat': 'whole wheat',
+    'yoghurt': 'yogurt',
+    'oj': 'orange juice',
+    'fries': 'french fries',
+    'black coffee': 'coffee brewed',
+    'soda': 'soft drink',
+    'coke': 'soft drink cola',
+    'pop': 'soft drink',
+    'mince': 'ground beef',
+    'courgette': 'zucchini',
+    'aubergine': 'eggplant',
+    'garbanzo': 'chickpeas',
+    'mac and cheese': 'macaroni cheese',
+    'pbj': 'peanut butter jelly sandwich',
+    'protein powder': 'whey protein powder',
+    'steak': 'beef steak',
+    'prawns': 'shrimp',
+    'pizza': 'pizza cheese',
+    'spaghetti': 'pasta cooked',
+    'chocolate': 'chocolate candy',
   };
 
-  /// Expands a normalised query if it matches an alias, else returns it
-  /// unchanged.
+  /// Every phrasing to search for, the typed one first.
   ///
-  /// Matching ignores spacing, so both "ribeye" and "rib eye" resolve to the
-  /// same expansion.
-  static String expand(String normalizedQuery) {
-    final collapsed = normalizedQuery.replaceAll(' ', '');
-    return aliases[collapsed] ?? normalizedQuery;
+  /// Matches whole words anywhere in the query, so "ribeye steak" is covered
+  /// by the "ribeye" entry.
+  static List<String> variants(String normalizedQuery) {
+    final out = <String>{normalizedQuery};
+    aliases.forEach((from, to) {
+      final pattern = RegExp('(^| )${RegExp.escape(from)}(?= |\$)');
+      if (!pattern.hasMatch(normalizedQuery)) return;
+      // "beef steak" must not become "beef beef steak".
+      if ((' $normalizedQuery ').contains(' $to ')) return;
+      out.add(normalizedQuery.replaceFirstMapped(pattern, (m) => '${m[1]}$to'));
+    });
+    return out.toList(growable: false);
   }
-
-  /// Whether an expansion exists for this query.
-  static bool hasAlias(String normalizedQuery) =>
-      aliases.containsKey(normalizedQuery.replaceAll(' ', ''));
 }
