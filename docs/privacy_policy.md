@@ -15,7 +15,7 @@ Its food database is included in the app, so searches never leave your phone.
 - **Phone backup.** If Android backup is turned on, Android may include the
   diary in the backup of your phone, under your own Google account. You control
   this in Android's settings.
-- **Backup file.** When you choose Back up, the app writes a readable file to
+- **Backup file.** When you choose Save a backup, the app writes a readable file to
   the place you pick. Anyone with that file can read it. If you save it to a
   cloud service, that service's policy applies.
 

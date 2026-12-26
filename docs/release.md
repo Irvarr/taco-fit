@@ -8,7 +8,7 @@ Nothing has run on a real device yet. Install a release build and check:
 2. Typing "ch" does not stutter.
 3. Log, edit, delete and undo. Close the app fully, reopen it, and check that
    the diary is intact.
-4. Settings, Back up. Then restore the same file. Nothing should double.
+4. Settings, Save a backup. Then restore the same file. Nothing should double.
 5. Back gestures, dark theme, and the phone's largest text size.
 
 ## Keeping a diary from an earlier copy
@@ -22,8 +22,8 @@ the old copy**, and **without uninstalling the old app**:
    `flutter build apk --release -P taco.applicationId=com.example.macro_taco`,
    then `flutter install`. If Android reports a signature mismatch, stop:
    uninstalling would delete the diary.
-2. In that app: Settings, Back up. Save the file.
-3. Install the new app and use Settings, Restore.
+2. In that app: Settings, Save a backup.
+3. Install the new app and use Settings, Restore a backup.
 4. Check the diary, then remove the old copy.
 
 ## The app ID is permanent
