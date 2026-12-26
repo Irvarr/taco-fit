@@ -5,7 +5,7 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -386,7 +386,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Taco Fit',
+                      'Taco Tuesday',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,

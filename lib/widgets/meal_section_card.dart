@@ -3,7 +3,7 @@
 // A card for one meal category (Breakfast / Lunch / Dinner / Snacks).
 // Shows meal total + list of food entries. Used by Home and Nutrition screens.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/meal_entry.dart';
 import '../services/day_aggregation.dart';

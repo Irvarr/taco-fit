@@ -8,23 +8,43 @@ part of 'user_goals.dart';
 
 class UserGoalsAdapter extends TypeAdapter<UserGoals> {
   @override
-  final int typeId = 1;
+  final typeId = 1;
 
   @override
   UserGoals read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0, field1, field2, field3, field4, field5, field6, field7;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        case 2:
+          field2 = reader.read();
+        case 3:
+          field3 = reader.read();
+        case 4:
+          field4 = reader.read();
+        case 5:
+          field5 = reader.read();
+        case 6:
+          field6 = reader.read();
+        case 7:
+          field7 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return UserGoals(
-      calories: fields[0] as double,
-      protein: fields[1] as double,
-      carbs: fields[2] as double,
-      fats: fields[3] as double,
-      goalMode: fields[4] as String,
-      proteinPct: fields[5] as double,
-      carbsPct: fields[6] as double,
-      fatsPct: fields[7] as double,
+      calories: (field0 as num).toDouble(),
+      protein: (field1 as num).toDouble(),
+      carbs: (field2 as num).toDouble(),
+      fats: (field3 as num).toDouble(),
+      goalMode: field4 == null ? UserGoals.modeGrams : field4 as String,
+      proteinPct: field5 == null ? 30.0 : (field5 as num).toDouble(),
+      carbsPct: field6 == null ? 40.0 : (field6 as num).toDouble(),
+      fatsPct: field7 == null ? 30.0 : (field7 as num).toDouble(),
     );
   }
 

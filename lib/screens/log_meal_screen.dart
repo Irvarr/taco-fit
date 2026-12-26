@@ -3,7 +3,7 @@
 // Two-step flow: Search → Serve.
 // Step 1: search foods. Step 2: pick serving size + category, then save.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -204,7 +204,7 @@ class _LogMealScreenState extends State<LogMealScreen> {
               ),
               suffixIcon: ValueListenableBuilder<TextEditingValue>(
                 valueListenable: _searchController,
-                builder: (_, value, __) => value.text.isNotEmpty
+                builder: (_, value, _) => value.text.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.cancel_rounded,
                             color: Color(0xFFAEAEB2), size: 20),

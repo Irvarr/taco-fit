@@ -4,7 +4,7 @@
 // Pure CustomPainter — no external chart library needed.
 
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CircularCalorieProgress extends StatelessWidget {
   final double consumed;

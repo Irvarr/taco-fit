@@ -3,7 +3,7 @@
 // A single row in the Nutrients section.
 // Designed to be extended: add more nutrient types without rewriting the page.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NutrientRow extends StatelessWidget {
   final String label;

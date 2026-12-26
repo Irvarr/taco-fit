@@ -5,7 +5,7 @@
 // report. These assertions make a collision a red test instead.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive_ce.dart';
 import 'package:macro_taco/database/hive_type_ids.dart';
 import 'package:macro_taco/models/meal_entry.dart';
 import 'package:macro_taco/models/user_goals.dart';

@@ -7,7 +7,7 @@
 // raw 'unprocessed' / 'ultra_processed' literals except this file
 // and foods.json itself.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FoodRating {
   // ─── Processing level constants ───────────────────────────────────────────

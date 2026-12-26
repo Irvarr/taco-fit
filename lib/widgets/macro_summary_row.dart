@@ -3,7 +3,7 @@
 // Reusable row of three macro cards (Protein / Carbs / Fat).
 // Accepts raw doubles so it can be used by Home, Nutrition, and History screens.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MacroSummaryRow extends StatelessWidget {
   final double consumedProtein;

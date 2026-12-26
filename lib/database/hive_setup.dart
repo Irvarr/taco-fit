@@ -10,13 +10,16 @@
 // Nothing in this file ever deletes, clears or recreates a box to recover from
 // a failure. Turning recoverable corruption into guaranteed data loss is worse
 // than failing to start. Errors propagate to AppBootstrap, which surfaces them
-// to the user with the data left untouched. See docs/persistence_policy.md.
+// to the user with the data left untouched. A damaged file is copied before it
+// is repaired; see box_recovery.dart and docs/persistence_policy.md §7.
 
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../models/food_reference_snapshot.dart';
 import '../models/meal_entry.dart';
 import '../models/user_goals.dart';
+import 'box_recovery.dart';
 import 'hive_type_ids.dart';
 
 class HiveSetup {
@@ -28,17 +31,31 @@ class HiveSetup {
 
   // ─── Init ─────────────────────────────────────────────────────────────────
 
+  /// Repairs made while opening boxes in this process, oldest first.
+  ///
+  /// Empty on a healthy start. Surfaced to the user by AppShell, because a
+  /// repair can mean an entry is missing and they should not have to notice
+  /// that on their own.
+  static List<BoxRecovery> get recoveries => List.unmodifiable(_recoveries);
+  static final List<BoxRecovery> _recoveries = <BoxRecovery>[];
+
   /// Full initialization for the running app. Idempotent — safe to call again,
   /// which matters because the startup retry path re-runs it.
-  ///
-  /// Tests bypass this (it needs the path_provider platform channel) and call
-  /// Hive.init() with a temp directory followed by [registerAdapters] and
-  /// [openBoxes] directly.
   static Future<void> init() async {
-    // Initializes Hive with the Flutter path_provider path automatically.
+    // The same directory Hive.initFlutter() resolves by default. Asking for it
+    // here as well is what lets recovery find the files.
     await Hive.initFlutter();
+    final directory = await getApplicationDocumentsDirectory();
     registerAdapters();
-    await openBoxes();
+    await _openBoxes(directory.path);
+  }
+
+  /// [init] for a known directory, without the path_provider platform channel.
+  /// Tests use it to run the production open path against a temp directory.
+  static Future<void> initAt(String directory) async {
+    Hive.init(directory);
+    registerAdapters();
+    await _openBoxes(directory);
   }
 
   /// Registers every type adapter, guarding against double registration in
@@ -62,12 +79,21 @@ class HiveSetup {
 
   /// Opens every box the app needs. Boxes must be open before any read/write.
   ///
-  /// A failure here propagates untouched: no box is deleted or reset.
-  static Future<void> openBoxes() async {
-    await Hive.openBox<MealEntry>(_mealsBoxName);
-    await Hive.openBox<UserGoals>(_goalsBoxName);
-    await Hive.openBox<dynamic>(_appMetaBoxName);
-    await Hive.openBox<FoodReferenceSnapshot>(_foodSnapshotsBoxName);
+  /// No box is ever deleted, reset or silently truncated. A damaged file is
+  /// preserved and repaired; any other failure propagates untouched.
+  static Future<void> _openBoxes(String directory) async {
+    Future<void> open<T>(String name) async {
+      await BoxRecoverer.open<T>(
+        name,
+        directory: directory,
+        onRecovered: _recoveries.add,
+      );
+    }
+
+    await open<MealEntry>(_mealsBoxName);
+    await open<UserGoals>(_goalsBoxName);
+    await open<dynamic>(_appMetaBoxName);
+    await open<FoodReferenceSnapshot>(_foodSnapshotsBoxName);
   }
 
   // ─── Box accessors ────────────────────────────────────────────────────────
@@ -95,5 +121,6 @@ class HiveSetup {
   // ─── Teardown (tests / dev only) ─────────────────────────────────────────
   static Future<void> closeAll() async {
     await Hive.close();
+    _recoveries.clear();
   }
 }

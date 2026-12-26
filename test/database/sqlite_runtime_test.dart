@@ -5,9 +5,8 @@
 // SQLite in particular varies by OEM and OS version, which is why the app
 // bundles its own build rather than using the platform's.
 //
-// These run on the host, against the same package:sqlite3 build that ships in
-// the app — it compiles SQLite from source per target with the same flags — so
-// a pass here is strong evidence for, but not proof of, the device. Device
+// These run on the host, against the host variant of the prebuilt library that
+// package:sqlite3 publishes for every target with the same flags, so a pass here is strong evidence for, but not proof of, the device. Device
 // verification is a separate manual step; see docs/food_catalog_runtime.md.
 
 import 'package:flutter_test/flutter_test.dart';

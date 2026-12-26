@@ -50,8 +50,8 @@ class FoodSearchConfig {
   /// The source prior and the boosts can reorder deeply — a generic food can
   /// enter the FTS ordering below the requested limit and still belong on the
   /// first page — and dedup removes rows after the fact. Fetching only
-  /// [resultLimit] rows would make both invisible. 4x was enough in the Phase
-  /// 2 sweeps and is bounded so a wide query cannot pull an unbounded set.
+  /// [resultLimit] rows would make both invisible. Bounded so a wide query
+  /// cannot pull an unbounded set.
   final int candidateMultiplier;
 
   const FoodSearchConfig({

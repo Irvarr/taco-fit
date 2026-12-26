@@ -23,9 +23,9 @@
 // A food used by five Saved Meals has one snapshot, not five.
 //
 // ⚠️  After editing this file, regenerate the adapters:
-//     dart run build_runner build --delete-conflicting-outputs
+//     dart run build_runner build
 
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive_ce.dart';
 
 import '../database/hive_type_ids.dart';
 import '../food/catalog_food.dart';

@@ -3,13 +3,11 @@
 // Opens a real Hive store in a throwaway temp directory.
 //
 // HiveSetup.init() is not used here because it calls Hive.initFlutter(), which
-// needs the path_provider platform channel. Tests drive the same adapter
-// registration and box opening through the seams HiveSetup exposes, so they
-// exercise the production code path rather than a parallel one.
+// needs the path_provider platform channel. HiveSetup.initAt() runs the same
+// registration, opening and damage recovery against a given directory.
 
 import 'dart:io';
 
-import 'package:hive/hive.dart';
 import 'package:macro_taco/database/hive_setup.dart';
 
 /// A live Hive store backed by a temporary directory.
@@ -21,15 +19,13 @@ class HiveTestStore {
   /// Opens a fresh, empty store. Call [dispose] when finished.
   static Future<HiveTestStore> open() async {
     final directory = await Directory.systemTemp.createTemp('taco_hive_test_');
-    Hive.init(directory.path);
-    HiveSetup.registerAdapters();
-    await HiveSetup.openBoxes();
+    await HiveSetup.initAt(directory.path);
     return HiveTestStore._(directory);
   }
 
   /// Closes every box and deletes the temp directory.
   Future<void> dispose() async {
-    await Hive.close();
+    await HiveSetup.closeAll();
     if (directory.existsSync()) {
       directory.deleteSync(recursive: true);
     }
@@ -38,9 +34,7 @@ class HiveTestStore {
   /// Closes and reopens every box without deleting the files, simulating an
   /// app restart so persistence can be verified for real.
   Future<void> restart() async {
-    await Hive.close();
-    Hive.init(directory.path);
-    HiveSetup.registerAdapters();
-    await HiveSetup.openBoxes();
+    await HiveSetup.closeAll();
+    await HiveSetup.initAt(directory.path);
   }
 }

@@ -6,7 +6,7 @@
 //   2 — History    (HistoryScreen)
 //   3 — Goals      (ProfileScreen)
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/meal_log_provider.dart';

@@ -5,9 +5,9 @@
 // Hive storage and fast display.
 //
 // ⚠️  After editing this file, regenerate the adapter:
-//     dart run build_runner build --delete-conflicting-outputs
+//     dart run build_runner build
 
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive_ce.dart';
 
 import '../database/hive_type_ids.dart';
 
@@ -50,7 +50,7 @@ class UserGoals extends HiveObject {
     required this.protein,
     required this.carbs,
     required this.fats,
-    this.goalMode = modeGrams,
+    this.goalMode = UserGoals.modeGrams,
     this.proteinPct = 30.0,
     this.carbsPct = 40.0,
     this.fatsPct = 30.0,

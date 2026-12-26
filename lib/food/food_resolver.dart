@@ -26,10 +26,9 @@ class FoodResolver {
   final FoodSnapshotRepository _snapshots;
 
   const FoodResolver({
-    required FoodRepository catalog,
-    required FoodSnapshotRepository snapshots,
-  })  : _catalog = catalog,
-        _snapshots = snapshots;
+    required this._catalog,
+    required this._snapshots,
+  });
 
   /// Resolves [foodId] through catalogue, then snapshot, then unavailable.
   Future<FoodResolution> resolve(String foodId) async {

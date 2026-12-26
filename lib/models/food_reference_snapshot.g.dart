@@ -8,20 +8,34 @@ part of 'food_reference_snapshot.dart';
 
 class ServingSnapshotAdapter extends TypeAdapter<ServingSnapshot> {
   @override
-  final int typeId = 3;
+  final typeId = 3;
 
   @override
   ServingSnapshot read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0, field1, field2, field3, field4;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        case 2:
+          field2 = reader.read();
+        case 3:
+          field3 = reader.read();
+        case 4:
+          field4 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return ServingSnapshot(
-      amount: fields[0] as double,
-      description: fields[1] as String,
-      grams: fields[2] as double?,
-      isDefault: fields[3] as bool,
-      source: fields[4] as String,
+      amount: (field0 as num).toDouble(),
+      description: field1 as String,
+      grams: (field2 as num?)?.toDouble(),
+      isDefault: field3 == null ? false : field3 as bool,
+      source: field4 == null ? ServingSource.fdcPortion : field4 as String,
     );
   }
 
@@ -54,29 +68,74 @@ class ServingSnapshotAdapter extends TypeAdapter<ServingSnapshot> {
 
 class FoodReferenceSnapshotAdapter extends TypeAdapter<FoodReferenceSnapshot> {
   @override
-  final int typeId = 2;
+  final typeId = 2;
 
   @override
   FoodReferenceSnapshot read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0,
+        field1,
+        field2,
+        field3,
+        field4,
+        field5,
+        field6,
+        field7,
+        field8,
+        field9,
+        field10,
+        field11,
+        field12,
+        field13;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        case 2:
+          field2 = reader.read();
+        case 3:
+          field3 = reader.read();
+        case 4:
+          field4 = reader.read();
+        case 5:
+          field5 = reader.read();
+        case 6:
+          field6 = reader.read();
+        case 7:
+          field7 = reader.read();
+        case 8:
+          field8 = reader.read();
+        case 9:
+          field9 = reader.read();
+        case 10:
+          field10 = reader.read();
+        case 11:
+          field11 = reader.read();
+        case 12:
+          field12 = reader.read();
+        case 13:
+          field13 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return FoodReferenceSnapshot(
-      foodId: fields[0] as String,
-      source: fields[1] as String,
-      name: fields[2] as String,
-      brand: fields[3] as String?,
-      baseUnit: fields[4] as String,
-      kcalPer100: fields[5] as double?,
-      proteinPer100: fields[6] as double?,
-      carbPer100: fields[7] as double?,
-      fatPer100: fields[8] as double?,
-      extendedNutrients: (fields[9] as Map?)?.cast<String, double>(),
-      servings: (fields[10] as List?)?.cast<ServingSnapshot>(),
-      processingLevel: fields[11] as String?,
-      catalogVersion: fields[12] as String?,
-      capturedAt: fields[13] as DateTime,
+      foodId: field0 as String,
+      source: field1 as String,
+      name: field2 as String,
+      brand: field3 as String?,
+      baseUnit: field4 == null ? 'g' : field4 as String,
+      kcalPer100: (field5 as num?)?.toDouble(),
+      proteinPer100: (field6 as num?)?.toDouble(),
+      carbPer100: (field7 as num?)?.toDouble(),
+      fatPer100: (field8 as num?)?.toDouble(),
+      extendedNutrients: (field9 as Map?)?.cast<String, double>(),
+      servings: (field10 as List?)?.cast<ServingSnapshot>(),
+      processingLevel: field11 as String?,
+      catalogVersion: field12 as String?,
+      capturedAt: field13 as DateTime,
     );
   }
 

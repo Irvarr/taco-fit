@@ -4,58 +4,71 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  # 3.10 is the floor for package:sqlite3 3.x, which builds SQLite through
-  # Dart build hooks rather than a platform-specific plugin.
-  sdk: '>=3.10.0 <4.0.0'
+  # Dart 3.13 / Flutter 3.47 is the floor for package:material_ui, where the
+  # Material library now lives. CI pins the exact version it tests with.
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
     sdk: flutter
 
-  # State management
-  provider: ^6.1.2
+  # Material widgets. package:flutter/material.dart is deprecated; Flutter now
+  # ships the library as this package.
+  material_ui: ^1.14.0
 
-  # Local persistence
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
+  # State management
+  provider: ^6.1.6
+
+  # Local persistence for user data. hive_ce is the maintained continuation of
+  # hive, whose last release was in 2022. The on-disk format is unchanged;
+  # test/database/legacy_hive_store_test.dart opens a store written by the old
+  # package to keep that true.
+  hive_ce: ^2.26.5
+  hive_ce_flutter: ^2.6.3
 
   # Unique IDs for meal entries
-  uuid: ^4.3.3
+  uuid: ^4.7.0
 
-  # Date formatting for history screen (Phase 5)
-  intl: ^0.19.0
+  # Date formatting
+  intl: ^0.20.3
 
   # Default Flutter icon set
   cupertino_icons: ^1.0.6
 
   # Read-only food catalogue (see docs/food_catalog_runtime.md).
   #
-  # sqlite3 3.x compiles SQLite from source through Dart build hooks and
-  # bundles it with the app, with SQLITE_ENABLE_FTS5 defined for every target.
-  # That matters twice over: FTS5 is not reliably present in Android's system
-  # SQLite, and bm25() exists only in FTS5.
+  # sqlite3 3.x bundles its own SQLite with the app, built with
+  # SQLITE_ENABLE_FTS5. That matters twice over: FTS5 is not reliably present
+  # in Android's system SQLite, and bm25() exists only in FTS5.
+  #
+  # By default its build hook DOWNLOADS a prebuilt library from the package's
+  # GitHub releases, checked against hashes in the package, so a clean build
+  # needs network access to github.com. Compiling from source instead is
+  # possible, but needs a vendored sqlite3.c and `source: source` under
+  # hooks.user_defines.
   #
   # Deliberately NOT depending on sqlite3_flutter_libs: from 0.6.0 upstream
   # marked it end-of-life and stripped all of its code, because sqlite3 3.x
   # bundles the library itself. Adding it would install a package that does
   # nothing. sqflite is not used either — it exposes no bm25() and gives no
   # control over the compiled feature set.
-  sqlite3: ^3.5.2
+  sqlite3: ^3.9.4
 
   # Resolves the app-support directory the installed catalogue lives in.
-  # Already present transitively via hive_flutter; declared directly because
+  # Already present transitively via hive_ce_flutter; declared directly because
   # this code imports it.
-  path_provider: ^2.1.5
+  path_provider: ^2.1.7
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  # Hive code generation — run: flutter pub run build_runner build
-  hive_generator: ^2.0.1
-  build_runner: ^2.4.9
+  # Hive code generation — run: dart run build_runner build
+  hive_ce_generator: ^1.13.1
+  build_runner: ^2.17.2
 
-  flutter_lints: ^3.0.0
+  flutter_lints: ^6.0.0
 
 flutter:
   uses-material-design: true

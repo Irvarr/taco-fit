@@ -84,7 +84,7 @@ class CatalogMetadata {
         CatalogSchema.metaFdcRelease: fdcRelease,
         CatalogSchema.metaBuiltAt:
             (builtAt ?? DateTime.now().toUtc()).toIso8601String(),
-        if (ftsTokenizer != null) CatalogSchema.metaFtsTokenizer: ftsTokenizer!,
+        CatalogSchema.metaFtsTokenizer: ?ftsTokenizer,
         if (foodCount != null) metaFoodCount: '$foodCount',
       };
 

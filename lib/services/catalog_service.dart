@@ -46,8 +46,8 @@ class CatalogStatus {
     required this.capabilities,
     this.metadata,
     this.problems = const <String>[],
-    CatalogDatabase? database,
-  }) : _database = database;
+    this._database,
+  });
 
   /// Whether search is backed by a real catalogue.
   bool get isAvailable => repository.isAvailable;

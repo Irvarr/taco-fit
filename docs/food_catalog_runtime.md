@@ -10,20 +10,23 @@ storage boundary it sits on is §8 of `docs/persistence_policy.md`.
 
 | Package | Version | Why |
 | --- | --- | --- |
-| `sqlite3` | `^3.5.2` (resolved 3.5.2) | Bundles SQLite with the app and exposes it over FFI |
-| `path_provider` | `^2.1.5` | Resolves the app-support directory the catalogue is installed into |
+| `sqlite3` | `^3.9.4` | Bundles SQLite with the app and exposes it over FFI |
+| `path_provider` | `^2.1.7` | Resolves the app-support directory the catalogue is installed into |
 
-`sqlite3` 3.x builds SQLite from source through Dart build hooks
-(`hooks` 2.2.0, `code_assets` 2.0.0, `native_toolchain_c` 0.19.4) for every
-target, with `SQLITE_ENABLE_FTS5` among its compile definitions. Two
+`sqlite3` 3.x gets its SQLite through a Dart build hook. **By default the hook
+downloads a prebuilt library** from the package's GitHub releases and checks it
+against hashes shipped in the package. (An earlier version of this document said
+it compiled from source. That was wrong: compiling is opt-in, through
+`hooks.user_defines` and a vendored `sqlite3.c`.) So a clean build needs network
+access to github.com. Every published build defines `SQLITE_ENABLE_FTS5`. Two
 consequences matter:
 
 - **FTS5 is guaranteed.** Android's system SQLite does not reliably include
   it, and it varies by OEM and OS version. `bm25()` exists only in FTS5, and
   Phase 2 rejected FTS4 precisely because it has no relevance ranking.
-- **Host and device run the same build.** The host test suite links the same
-  compiled library the app ships, so a capability that passes here is expected
-  to pass on device for the same reason, rather than by coincidence.
+- **Host and device builds share one configuration.** The host tests link the
+  host variant of the same release, compiled with the same flags, so a
+  capability that passes here is expected on device too.
 
 The Dart SDK floor was raised to `>=3.10.0` because `sqlite3` 3.x requires it.
 

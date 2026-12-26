@@ -18,10 +18,10 @@
 //   diaryDateIso  — diary date: which calendar day the food counts towards.
 //
 // ⚠️  After editing this file, regenerate the adapter:
-//     dart run build_runner build --delete-conflicting-outputs
+//     dart run build_runner build
 
-import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:hive_ce/hive_ce.dart';
 
 import '../core/diary_date.dart';
 import '../database/hive_type_ids.dart';

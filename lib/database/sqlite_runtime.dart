@@ -11,7 +11,7 @@
 //   * bm25()             — relevance ranking. FTS4 has no equivalent, which is
 //                          why FTS4 was rejected in Phase 2.
 //
-// package:sqlite3 3.x compiles SQLite from source with SQLITE_ENABLE_FTS5 for
+// package:sqlite3 3.x bundles its own SQLite, built with SQLITE_ENABLE_FTS5 for
 // every target, so this is expected to pass everywhere. It is checked anyway,
 // at runtime, because a silent capability regression would show up as "search
 // returns nothing" rather than as an error — and because the same probe is what

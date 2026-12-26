@@ -173,7 +173,7 @@ Source of truth: `lib/database/schema_migrations.dart`.
   every existing record fail to read.
 - Give the new `@HiveField` the next unused index for that model. Never reuse
   or renumber an index.
-- Regenerate the adapter: `dart run build_runner build --delete-conflicting-outputs`
+- Regenerate the adapter: `dart run build_runner build`
 - Add a round-trip test, and a test that the old shape (field absent) still
   reads.
 
@@ -211,6 +211,22 @@ A corrupt or missing version marker is treated as "unmigrated", never as fatal.
 **Never delete or reset a box to recover from a read failure.** This turns
 recoverable corruption into guaranteed, permanent user data loss. There is no
 code path in the app that does this, and none may be added.
+
+**Never open a box with Hive's default `crashRecovery: true`.** That default
+truncates the file at the first unreadable record. Until December 2026 the app
+used it, and one flipped byte in the third of ten meals silently deleted eight
+of them. Boxes are opened only through `BoxRecoverer`
+(`lib/database/box_recovery.dart`), which on real damage:
+
+1. copies the damaged file, byte for byte, to `<box>.hive.damaged-<timestamp>`,
+   and stops there if the copy fails;
+2. rebuilds the box from every record whose checksum still passes, including
+   those after the damage;
+3. swaps the rebuilt file in with one rename, and tells the user.
+
+The copies are never deleted automatically. Skipping a damaged *delete* or
+*edit* record can bring back the older version of that entry; that is the right
+way round for a diary.
 
 Startup runs in ordered stages (`lib/app/app_bootstrap.dart`):
 

@@ -1,0 +1,10 @@
+# Adapters are registered by hand in lib/database/hive_setup.dart, guarded
+# against double registration on startup retry, so the generated registrar
+# would be unused code.
+targets:
+  $default:
+    builders:
+      hive_ce_generator:hive_registrar_generator:
+        enabled: false
+      hive_ce_generator:hive_registrar_intermediate_generator:
+        enabled: false

@@ -1,6 +1,6 @@
 {
-    "name": "macro_taco",
-    "short_name": "macro_taco",
+    "name": "Taco Tuesday",
+    "short_name": "Taco Tuesday",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
