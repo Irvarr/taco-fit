@@ -55,10 +55,8 @@ class FoodSuperseded extends FoodResolution {
   /// The id originally asked for.
   final String requestedId;
 
-  const FoodSuperseded({
-    required this.food,
-    required this.requestedId,
-  }) : super(requestedId);
+  const FoodSuperseded({required this.food, required this.requestedId})
+    : super(requestedId);
 
   @override
   CatalogFood? get foodOrNull => food;
@@ -75,7 +73,7 @@ class FoodFromSnapshot extends FoodResolution {
   final DateTime capturedAt;
 
   FoodFromSnapshot({required this.food, required this.capturedAt})
-      : super(food.id);
+    : super(food.id);
 
   @override
   CatalogFood? get foodOrNull => food;

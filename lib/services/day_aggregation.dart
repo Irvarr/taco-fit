@@ -33,26 +33,29 @@ class MealGroupTotals {
   String get label => _labels[category] ?? 'Other';
   static const _labels = {
     MealCategory.breakfast: 'Breakfast',
-    MealCategory.lunch:     'Lunch',
-    MealCategory.dinner:    'Dinner',
-    MealCategory.snack:     'Snacks',
+    MealCategory.lunch: 'Lunch',
+    MealCategory.dinner: 'Dinner',
+    MealCategory.snack: 'Snacks',
   };
 
-  static MealGroupTotals _fromEntries(String category, List<MealEntry> entries) {
+  static MealGroupTotals _fromEntries(
+    String category,
+    List<MealEntry> entries,
+  ) {
     double cal = 0, pro = 0, carb = 0, fat = 0;
     for (final e in entries) {
-      cal  += e.calories;
-      pro  += e.protein;
+      cal += e.calories;
+      pro += e.protein;
       carb += e.carbs;
-      fat  += e.fats;
+      fat += e.fats;
     }
     return MealGroupTotals(
       category: category,
-      entries:  entries,
+      entries: entries,
       calories: cal,
-      protein:  pro,
-      carbs:    carb,
-      fats:     fat,
+      protein: pro,
+      carbs: carb,
+      fats: fat,
     );
   }
 }
@@ -80,12 +83,12 @@ class DayAggregation {
   });
 
   static final DayAggregation empty = DayAggregation(
-    allEntries:    [],
+    allEntries: [],
     totalCalories: 0,
-    totalProtein:  0,
-    totalCarbs:    0,
-    totalFats:     0,
-    mealGroups:    MealCategory.all
+    totalProtein: 0,
+    totalCarbs: 0,
+    totalFats: 0,
+    mealGroups: MealCategory.all
         .map((c) => MealGroupTotals._fromEntries(c, []))
         .toList(),
   );
@@ -105,10 +108,10 @@ class DayAggregation {
 
     double cal = 0, pro = 0, carb = 0, fat = 0;
     for (final e in entries) {
-      cal  += e.calories;
-      pro  += e.protein;
+      cal += e.calories;
+      pro += e.protein;
       carb += e.carbs;
-      fat  += e.fats;
+      fat += e.fats;
     }
 
     final groups = MealCategory.all
@@ -116,12 +119,12 @@ class DayAggregation {
         .toList();
 
     return DayAggregation(
-      allEntries:    entries,
+      allEntries: entries,
       totalCalories: cal,
-      totalProtein:  pro,
-      totalCarbs:    carb,
-      totalFats:     fat,
-      mealGroups:    groups,
+      totalProtein: pro,
+      totalCarbs: carb,
+      totalFats: fat,
+      mealGroups: groups,
     );
   }
 
@@ -142,7 +145,8 @@ class DayAggregation {
 
   bool get isEmpty => allEntries.isEmpty;
 
-  MealGroupTotals groupFor(String category) =>
-      mealGroups.firstWhere((g) => g.category == category,
-          orElse: () => MealGroupTotals._fromEntries(category, []));
+  MealGroupTotals groupFor(String category) => mealGroups.firstWhere(
+    (g) => g.category == category,
+    orElse: () => MealGroupTotals._fromEntries(category, []),
+  );
 }

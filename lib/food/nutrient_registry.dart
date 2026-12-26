@@ -340,8 +340,8 @@ class NutrientRegistry {
 
   static final Map<String, NutrientDefinition> _byId =
       <String, NutrientDefinition>{
-    for (final definition in all) definition.id: definition,
-  };
+        for (final definition in all) definition.id: definition,
+      };
 
   /// The definition for [id], or null if this build does not know it.
   ///

@@ -66,20 +66,20 @@ class ServingSnapshot {
   });
 
   factory ServingSnapshot.fromDomain(Serving serving) => ServingSnapshot(
-        amount: serving.amount,
-        description: serving.description,
-        grams: serving.grams,
-        isDefault: serving.isDefault,
-        source: serving.source,
-      );
+    amount: serving.amount,
+    description: serving.description,
+    grams: serving.grams,
+    isDefault: serving.isDefault,
+    source: serving.source,
+  );
 
   Serving toDomain() => Serving(
-        amount: amount,
-        description: description,
-        grams: grams,
-        isDefault: isDefault,
-        source: source,
-      );
+    amount: amount,
+    description: description,
+    grams: grams,
+    isDefault: isDefault,
+    source: source,
+  );
 
   @override
   String toString() => 'ServingSnapshot($amount $description)';
@@ -156,8 +156,8 @@ class FoodReferenceSnapshot {
     this.processingLevel,
     this.catalogVersion,
     required this.capturedAt,
-  })  : extendedNutrients = extendedNutrients ?? const <String, double>{},
-        servings = servings ?? const <ServingSnapshot>[];
+  }) : extendedNutrients = extendedNutrients ?? const <String, double>{},
+       servings = servings ?? const <ServingSnapshot>[];
 
   /// Captures [food] as it stands now.
   factory FoodReferenceSnapshot.fromFood(CatalogFood food, {DateTime? at}) {
@@ -171,9 +171,7 @@ class FoodReferenceSnapshot {
       proteinPer100: food.proteinPer100,
       carbPer100: food.carbPer100,
       fatPer100: food.fatPer100,
-      extendedNutrients: Map<String, double>.of(
-        food.extendedNutrients.asMap(),
-      ),
+      extendedNutrients: Map<String, double>.of(food.extendedNutrients.asMap()),
       servings: food.servings.map(ServingSnapshot.fromDomain).toList(),
       processingLevel: food.processingLevel,
       catalogVersion: food.catalogVersion,

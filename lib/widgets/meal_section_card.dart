@@ -81,13 +81,17 @@ class MealSectionCard extends StatelessWidget {
           // ── Divider only if there are entries ──
           if (!group.isEmpty)
             const Divider(
-                height: 1, indent: 16, endIndent: 16, color: Color(0xFFF2F2F7)),
+              height: 1,
+              indent: 16,
+              endIndent: 16,
+              color: Color(0xFFF2F2F7),
+            ),
 
           // ── Food entries ──
-          ...group.entries.map((entry) => _FoodEntryRow(
-                entry: entry,
-                onDelete: () => onDelete(entry.id),
-              )),
+          ...group.entries.map(
+            (entry) =>
+                _FoodEntryRow(entry: entry, onDelete: () => onDelete(entry.id)),
+          ),
 
           // ── Empty state ──
           if (group.isEmpty)
@@ -95,22 +99,25 @@ class MealSectionCard extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(16, 0, 16, 14),
               child: Text(
                 'Nothing logged',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFFAEAEB2),
-                ),
+                style: TextStyle(fontSize: 12, color: Color(0xFFAEAEB2)),
               ),
             ),
 
           // ── Add food row ──
           if (onAddFood != null) ...[
             const Divider(
-                height: 1, indent: 16, endIndent: 16, color: Color(0xFFF2F2F7)),
+              height: 1,
+              indent: 16,
+              endIndent: 16,
+              color: Color(0xFFF2F2F7),
+            ),
             InkWell(
-              onTap:
-                  onAddFood != null ? () => onAddFood!(group.category) : null,
-              borderRadius:
-                  const BorderRadius.vertical(bottom: Radius.circular(18)),
+              onTap: onAddFood != null
+                  ? () => onAddFood!(group.category)
+                  : null,
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(18),
+              ),
               child: const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Row(
@@ -161,9 +168,7 @@ class _FoodEntryRow extends StatelessWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
-          border: Border(
-            left: BorderSide(color: levelColor, width: 3),
-          ),
+          border: Border(left: BorderSide(color: levelColor, width: 3)),
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),

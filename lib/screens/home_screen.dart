@@ -26,9 +26,7 @@ class HomeScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const _HomeHeader(),
-            Expanded(
-              child: _HomeBody(),
-            ),
+            Expanded(child: _HomeBody()),
           ],
         ),
       ),
@@ -54,9 +52,8 @@ class _HomeBody extends StatelessWidget {
           goal: goals.targetCalories,
           remaining: goals.remainingCalories(agg.totalCalories),
           isOver: goals.isOverCalories(agg.totalCalories),
-          onNutritionTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const NutritionScreen()),
-          ),
+          onNutritionTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const NutritionScreen())),
         ),
         const SizedBox(height: 12),
 
@@ -82,27 +79,32 @@ class _HomeBody extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        ...agg.mealGroups.map((group) => MealSectionCard(
-              group: group,
-              onDelete: (id) {
-                context.read<MealLogProvider>().deleteMeal(id);
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(SnackBar(
+        ...agg.mealGroups.map(
+          (group) => MealSectionCard(
+            group: group,
+            onDelete: (id) {
+              context.read<MealLogProvider>().deleteMeal(id);
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
                     content: const Text('Entry removed'),
                     behavior: SnackBarBehavior.floating,
                     margin: const EdgeInsets.fromLTRB(16, 0, 16, 90),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     duration: const Duration(seconds: 2),
-                  ));
-              },
-              onAddFood: (category) => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => LogMealScreen(initialCategory: category),
-                ),
+                  ),
+                );
+            },
+            onAddFood: (category) => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => LogMealScreen(initialCategory: category),
               ),
-            )),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -188,11 +190,7 @@ class _CalorieCard extends StatelessWidget {
       child: Row(
         children: [
           // ── Left: circular progress ──
-          CircularCalorieProgress(
-            consumed: consumed,
-            goal: goal,
-            size: 130,
-          ),
+          CircularCalorieProgress(consumed: consumed, goal: goal, size: 130),
 
           const SizedBox(width: 20),
 
@@ -219,8 +217,10 @@ class _CalorieCard extends StatelessWidget {
                 GestureDetector(
                   onTap: onNutritionTap,
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 7,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF2C2C2E),
                       borderRadius: BorderRadius.circular(20),
@@ -228,8 +228,11 @@ class _CalorieCard extends StatelessWidget {
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.pie_chart_outline_rounded,
-                            size: 14, color: Color(0xFFE8622A)),
+                        Icon(
+                          Icons.pie_chart_outline_rounded,
+                          size: 14,
+                          color: Color(0xFFE8622A),
+                        ),
                         SizedBox(width: 5),
                         Text(
                           'Nutrition',
@@ -240,8 +243,11 @@ class _CalorieCard extends StatelessWidget {
                           ),
                         ),
                         SizedBox(width: 3),
-                        Icon(Icons.chevron_right_rounded,
-                            size: 14, color: Color(0xFFE8622A)),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 14,
+                          color: Color(0xFFE8622A),
+                        ),
                       ],
                     ),
                   ),

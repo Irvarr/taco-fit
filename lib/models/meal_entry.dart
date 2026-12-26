@@ -32,29 +32,39 @@ part 'meal_entry.g.dart';
 
 class MealCategory {
   static const String breakfast = 'breakfast';
-  static const String lunch     = 'lunch';
-  static const String dinner    = 'dinner';
-  static const String snack     = 'snack';
+  static const String lunch = 'lunch';
+  static const String dinner = 'dinner';
+  static const String snack = 'snack';
 
   static const List<String> all = [breakfast, lunch, dinner, snack];
 
   static String labelFor(String? category) {
     switch (category) {
-      case breakfast: return 'Breakfast';
-      case lunch:     return 'Lunch';
-      case dinner:    return 'Dinner';
-      case snack:     return 'Snack';
-      default:        return 'Meal';
+      case breakfast:
+        return 'Breakfast';
+      case lunch:
+        return 'Lunch';
+      case dinner:
+        return 'Dinner';
+      case snack:
+        return 'Snack';
+      default:
+        return 'Meal';
     }
   }
 
   static IconData iconFor(String? category) {
     switch (category) {
-      case breakfast: return Icons.wb_sunny_outlined;
-      case lunch:     return Icons.wb_cloudy_outlined;
-      case dinner:    return Icons.nightlight_round;
-      case snack:     return Icons.cookie_outlined;
-      default:        return Icons.restaurant_outlined;
+      case breakfast:
+        return Icons.wb_sunny_outlined;
+      case lunch:
+        return Icons.wb_cloudy_outlined;
+      case dinner:
+        return Icons.nightlight_round;
+      case snack:
+        return Icons.cookie_outlined;
+      default:
+        return Icons.restaurant_outlined;
     }
   }
 

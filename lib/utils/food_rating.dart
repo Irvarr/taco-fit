@@ -12,10 +12,10 @@ import 'package:material_ui/material_ui.dart';
 class FoodRating {
   // ─── Processing level constants ───────────────────────────────────────────
   // Must match the values in assets/foods.json exactly.
-  static const String unprocessed        = 'unprocessed';
+  static const String unprocessed = 'unprocessed';
   static const String minimallyProcessed = 'minimally_processed';
-  static const String processed          = 'processed';
-  static const String ultraProcessed     = 'ultra_processed';
+  static const String processed = 'processed';
+  static const String ultraProcessed = 'ultra_processed';
 
   // ─── Color ───────────────────────────────────────────────────────────────
 
@@ -79,11 +79,16 @@ class FoodRating {
   /// Used for sorting foods in the search screen by quality.
   static int scoreFor(String level) {
     switch (level) {
-      case unprocessed:        return 1;
-      case minimallyProcessed: return 2;
-      case processed:          return 3;
-      case ultraProcessed:     return 4;
-      default:                 return 5;
+      case unprocessed:
+        return 1;
+      case minimallyProcessed:
+        return 2;
+      case processed:
+        return 3;
+      case ultraProcessed:
+        return 4;
+      default:
+        return 5;
     }
   }
 

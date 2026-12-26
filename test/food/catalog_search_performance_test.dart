@@ -46,8 +46,10 @@ void main() {
     repository = SqliteFoodRepository(catalog);
 
     // ignore: avoid_print
-    print('[perf] built $_foodCount foods in ${built.elapsedMilliseconds}ms, '
-        '${(fileSizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB on disk');
+    print(
+      '[perf] built $_foodCount foods in ${built.elapsedMilliseconds}ms, '
+      '${(fileSizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB on disk',
+    );
   });
 
   tearDownAll(() {
@@ -68,34 +70,39 @@ void main() {
     return samples[samples.length ~/ 2];
   }
 
-  test('a full page of results is fast on a catalogue-sized database',
-      () async {
-    final measurements = <String, double>{};
-    for (final query in <String>[
-      'chicken',
-      'chicken breast',
-      'ch', // the shortest prefix a user can type and mean something
-      'greek yogurt',
-      'ribeye', // goes through the alias expansion
-      'organic',
-    ]) {
-      measurements[query] = await medianMillis(query);
-    }
+  test(
+    'a full page of results is fast on a catalogue-sized database',
+    () async {
+      final measurements = <String, double>{};
+      for (final query in <String>[
+        'chicken',
+        'chicken breast',
+        'ch', // the shortest prefix a user can type and mean something
+        'greek yogurt',
+        'ribeye', // goes through the alias expansion
+        'organic',
+      ]) {
+        measurements[query] = await medianMillis(query);
+      }
 
-    for (final entry in measurements.entries) {
-      // ignore: avoid_print
-      print('[perf] "${entry.key}" '
-          '${entry.value.toStringAsFixed(2)}ms median (host)');
-    }
+      for (final entry in measurements.entries) {
+        // ignore: avoid_print
+        print(
+          '[perf] "${entry.key}" '
+          '${entry.value.toStringAsFixed(2)}ms median (host)',
+        );
+      }
 
-    final worst = measurements.values.reduce((a, b) => a > b ? a : b);
-    expect(
-      worst,
-      lessThan(150),
-      reason: 'a query this slow on the host means the FTS index is not being '
-          'used; measurements: $measurements',
-    );
-  });
+      final worst = measurements.values.reduce((a, b) => a > b ? a : b);
+      expect(
+        worst,
+        lessThan(150),
+        reason:
+            'a query this slow on the host means the FTS index is not being '
+            'used; measurements: $measurements',
+      );
+    },
+  );
 
   test('lookup by id does not scan', () async {
     final watch = Stopwatch()..start();
@@ -162,54 +169,59 @@ List<FixtureFood> _syntheticFoods() {
     // One in fifty is a generic lab-analysed food, which is roughly the ratio
     // Phase 2 measured after branded curation.
     if (i % 50 == 0) {
-      foods.add(FixtureFood(
-        source: i % 100 == 0
-            ? FoodSource.usdaFoundation
-            : FoodSource.usdaSrLegacy,
-        sourceRef: '${1000000 + i}',
-        name: '${generics[i % generics.length]} (variant ${i ~/ 50})',
-        category: 'Generic',
-        kcal: 100 + (i % 300).toDouble(),
-        protein: (i % 30).toDouble(),
-        carb: (i % 60).toDouble(),
-        fat: (i % 20).toDouble(),
-        extended: <String, double>{
-          NutrientId.sodium: (i % 500).toDouble(),
-          NutrientId.fiber: (i % 9).toDouble(),
-        },
-        servings: const <Serving>[
-          Serving(amount: 1, description: 'cup', grams: 240, isDefault: true),
-        ],
-      ));
+      foods.add(
+        FixtureFood(
+          source: i % 100 == 0
+              ? FoodSource.usdaFoundation
+              : FoodSource.usdaSrLegacy,
+          sourceRef: '${1000000 + i}',
+          name: '${generics[i % generics.length]} (variant ${i ~/ 50})',
+          category: 'Generic',
+          kcal: 100 + (i % 300).toDouble(),
+          protein: (i % 30).toDouble(),
+          carb: (i % 60).toDouble(),
+          fat: (i % 20).toDouble(),
+          extended: <String, double>{
+            NutrientId.sodium: (i % 500).toDouble(),
+            NutrientId.fiber: (i % 9).toDouble(),
+          },
+          servings: const <Serving>[
+            Serving(amount: 1, description: 'cup', grams: 240, isDefault: true),
+          ],
+        ),
+      );
       continue;
     }
 
     final brand = brands[i % brands.length];
-    foods.add(FixtureFood(
-      source: FoodSource.usdaBranded,
-      sourceRef: '${3000000 + i}',
-      name: '${products[i % products.length]}, '
-          '${(i % 40) + 1} oz, pack ${i % 7}',
-      brand: brand,
-      category: 'Branded',
-      barcode: '0000${2000000 + i}',
-      kcal: 50 + (i % 400).toDouble(),
-      protein: (i % 25).toDouble(),
-      carb: (i % 70).toDouble(),
-      fat: (i % 30).toDouble(),
-      extended: i % 3 == 0
-          ? <String, double>{NutrientId.sodium: (i % 900).toDouble()}
-          : const <String, double>{},
-      servings: i % 2 == 0
-          ? const <Serving>[
-              Serving(
-                amount: 1,
-                description: 'container',
-                source: ServingSource.fdcLabel,
-              ),
-            ]
-          : const <Serving>[],
-    ));
+    foods.add(
+      FixtureFood(
+        source: FoodSource.usdaBranded,
+        sourceRef: '${3000000 + i}',
+        name:
+            '${products[i % products.length]}, '
+            '${(i % 40) + 1} oz, pack ${i % 7}',
+        brand: brand,
+        category: 'Branded',
+        barcode: '0000${2000000 + i}',
+        kcal: 50 + (i % 400).toDouble(),
+        protein: (i % 25).toDouble(),
+        carb: (i % 70).toDouble(),
+        fat: (i % 30).toDouble(),
+        extended: i % 3 == 0
+            ? <String, double>{NutrientId.sodium: (i % 900).toDouble()}
+            : const <String, double>{},
+        servings: i % 2 == 0
+            ? const <Serving>[
+                Serving(
+                  amount: 1,
+                  description: 'container',
+                  source: ServingSource.fdcLabel,
+                ),
+              ]
+            : const <Serving>[],
+      ),
+    );
   }
   return foods;
 }

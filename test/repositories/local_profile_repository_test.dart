@@ -75,10 +75,7 @@ void main() {
 
   group('damaged metadata', () {
     test('an empty stored value is replaced rather than returned', () async {
-      await HiveSetup.appMetaBox.put(
-        LocalProfileRepository.profileIdKey,
-        '',
-      );
+      await HiveSetup.appMetaBox.put(LocalProfileRepository.profileIdKey, '');
 
       final id = await repository.ensureProfileId();
 

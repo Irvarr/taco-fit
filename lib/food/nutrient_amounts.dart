@@ -115,8 +115,8 @@ class NutrientAmounts {
 
   @override
   int get hashCode => Object.hashAllUnordered(
-        _amounts.entries.map((e) => Object.hash(e.key, e.value)),
-      );
+    _amounts.entries.map((e) => Object.hash(e.key, e.value)),
+  );
 
   @override
   String toString() => 'NutrientAmounts(${_amounts.length} known)';
@@ -151,11 +151,11 @@ class NutrientTotal {
 
   /// A total over nothing at all.
   factory NutrientTotal.none(String nutrientId) => NutrientTotal(
-        nutrientId: nutrientId,
-        amount: 0,
-        foodsWithData: 0,
-        totalFoods: 0,
-      );
+    nutrientId: nutrientId,
+    amount: 0,
+    foodsWithData: 0,
+    totalFoods: 0,
+  );
 
   /// Whether any item reported this nutrient. False means "no data", which the
   /// UI must not render as "0".
@@ -174,7 +174,8 @@ class NutrientTotal {
   String? get unit => NutrientRegistry.unitOf(nutrientId);
 
   @override
-  String toString() => 'NutrientTotal($nutrientId: $amount ${unit ?? '?'}, '
+  String toString() =>
+      'NutrientTotal($nutrientId: $amount ${unit ?? '?'}, '
       '$foodsWithData/$totalFoods)';
 }
 

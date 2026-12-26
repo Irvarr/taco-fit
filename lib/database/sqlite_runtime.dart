@@ -73,7 +73,8 @@ class SqliteCapabilities {
       externalContentFts;
 
   @override
-  String toString() => 'SqliteCapabilities(sqlite $libraryVersion, '
+  String toString() =>
+      'SqliteCapabilities(sqlite $libraryVersion, '
       'catalogue ${supportsCatalog ? 'supported' : 'UNSUPPORTED'}'
       '${problems.isEmpty ? '' : ', problems: ${problems.join('; ')}'})';
 }
@@ -108,13 +109,17 @@ class SqliteRuntime {
       if (!fts5) problems.add('SQLite was built without FTS5');
 
       try {
-        db.execute('CREATE VIRTUAL TABLE probe_tokenizer USING '
-            "fts5(x, tokenize='${CatalogSchema.ftsTokenizer}')");
+        db.execute(
+          'CREATE VIRTUAL TABLE probe_tokenizer USING '
+          "fts5(x, tokenize='${CatalogSchema.ftsTokenizer}')",
+        );
         db.execute('DROP TABLE probe_tokenizer');
         porterTokenizer = true;
       } catch (error) {
-        problems.add('tokenizer "${CatalogSchema.ftsTokenizer}" rejected: '
-            '$error');
+        problems.add(
+          'tokenizer "${CatalogSchema.ftsTokenizer}" rejected: '
+          '$error',
+        );
       }
 
       // The real schema, the real index, the real query shape.
@@ -131,8 +136,10 @@ class SqliteRuntime {
       matchQueries = matched.length == 1 && matched.first['id'] == _chickenId;
       externalContentFts = matchQueries;
       if (!matchQueries) {
-        problems.add('external-content FTS5 MATCH returned '
-            '${matched.length} rows, expected 1');
+        problems.add(
+          'external-content FTS5 MATCH returned '
+          '${matched.length} rows, expected 1',
+        );
       }
 
       final ranked = db.select(
@@ -173,7 +180,8 @@ class SqliteRuntime {
   static const String _eggId = 'usda:sr_legacy:748967';
 
   static void _insertProbeFoods(Database db) {
-    const insert = 'INSERT INTO food '
+    const insert =
+        'INSERT INTO food '
         '(key, id, source, source_ref, name, search_name, base_unit, '
         'catalog_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
     db.execute(insert, [

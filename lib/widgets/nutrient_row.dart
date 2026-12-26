@@ -9,47 +9,42 @@ class NutrientRow extends StatelessWidget {
   final String label;
   final double value;
   final String unit;
-  final double? goal;       // null = no goal line shown
-  final Color?  accentColor;
-  final bool    isSubRow;   // indent sub-nutrients (e.g. saturated fat under fat)
+  final double? goal; // null = no goal line shown
+  final Color? accentColor;
+  final bool isSubRow; // indent sub-nutrients (e.g. saturated fat under fat)
 
   const NutrientRow({
     super.key,
     required this.label,
     required this.value,
-    this.unit        = 'g',
+    this.unit = 'g',
     this.goal,
     this.accentColor,
-    this.isSubRow    = false,
+    this.isSubRow = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color    = accentColor ?? const Color(0xFF636366);
-    final hasGoal  = goal != null && goal! > 0;
+    final color = accentColor ?? const Color(0xFF636366);
+    final hasGoal = goal != null && goal! > 0;
     final progress = hasGoal ? (value / goal!).clamp(0.0, 1.0) : 0.0;
-    final isOver   = hasGoal && value > goal!;
+    final isOver = hasGoal && value > goal!;
 
     return Padding(
-      padding: EdgeInsets.only(
-        left:   isSubRow ? 16.0 : 0.0,
-        bottom: 0,
-      ),
+      padding: EdgeInsets.only(left: isSubRow ? 16.0 : 0.0, bottom: 0),
       child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Row(
               children: [
-                if (isSubRow)
-                  const SizedBox(width: 8),
+                if (isSubRow) const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     label,
                     style: TextStyle(
                       fontSize: isSubRow ? 13 : 14,
-                      fontWeight:
-                          isSubRow ? FontWeight.w400 : FontWeight.w500,
+                      fontWeight: isSubRow ? FontWeight.w400 : FontWeight.w500,
                       color: const Color(0xFF1C1C1E),
                     ),
                   ),
@@ -115,13 +110,13 @@ class MacroDonut extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width:  size,
+      width: size,
       height: size,
       child: CustomPaint(
         painter: _DonutPainter(
           proteinPct: proteinPct,
-          carbsPct:   carbsPct,
-          fatsPct:    fatsPct,
+          carbsPct: carbsPct,
+          fatsPct: fatsPct,
         ),
       ),
     );
@@ -150,14 +145,14 @@ class _DonutPainter extends CustomPainter {
     final total = proteinPct + carbsPct + fatsPct;
     if (total <= 0) return;
 
-    final center      = Offset(size.width / 2, size.height / 2);
+    final center = Offset(size.width / 2, size.height / 2);
     final outerRadius = size.width / 2;
     final strokeWidth = outerRadius * 0.32;
 
     final paint = Paint()
-      ..style       = PaintingStyle.stroke
+      ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..strokeCap   = StrokeCap.butt;
+      ..strokeCap = StrokeCap.butt;
 
     final values = [proteinPct, carbsPct, fatsPct];
     double startAngle = -3.14159 / 2; // start at top
@@ -179,6 +174,6 @@ class _DonutPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DonutPainter old) =>
       old.proteinPct != proteinPct ||
-      old.carbsPct   != carbsPct   ||
-      old.fatsPct    != fatsPct;
+      old.carbsPct != carbsPct ||
+      old.fatsPct != fatsPct;
 }

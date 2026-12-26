@@ -129,7 +129,8 @@ class CatalogInstallResult {
   bool get hasCatalog => path != null;
 
   @override
-  String toString() => 'CatalogInstallResult(${outcome.name}'
+  String toString() =>
+      'CatalogInstallResult(${outcome.name}'
       '${problems.isEmpty ? '' : ', ${problems.join('; ')}'})';
 }
 
@@ -150,10 +151,12 @@ class CatalogInstaller {
   /// install and is safe to delete: it was never the live file.
   static const String incomingFileName = '$fileName.incoming';
 
-  String get installedPath => '${directory.path}${Platform.pathSeparator}'
+  String get installedPath =>
+      '${directory.path}${Platform.pathSeparator}'
       '$fileName';
 
-  String get _incomingPath => '${directory.path}${Platform.pathSeparator}'
+  String get _incomingPath =>
+      '${directory.path}${Platform.pathSeparator}'
       '$incomingFileName';
 
   /// Makes sure the newest usable catalogue is installed.
@@ -164,8 +167,9 @@ class CatalogInstaller {
     _discardStaleCandidate();
 
     final live = File(installedPath);
-    final liveValidation =
-        live.existsSync() ? CatalogDatabase.validateFile(live.path) : null;
+    final liveValidation = live.existsSync()
+        ? CatalogDatabase.validateFile(live.path)
+        : null;
     final liveIsUsable = liveValidation?.isValid ?? false;
     final liveVersion = liveValidation?.metadata?.catalogVersion;
 
@@ -193,11 +197,9 @@ class CatalogInstaller {
     }
 
     if (bytes == null || bytes.isEmpty) {
-      return _keepOrGiveUp(
-        live,
-        liveIsUsable,
-        <String>['${source.description} has no catalogue to install'],
-      );
+      return _keepOrGiveUp(live, liveIsUsable, <String>[
+        '${source.description} has no catalogue to install',
+      ]);
     }
 
     final incoming = File(_incomingPath);
@@ -206,11 +208,9 @@ class CatalogInstaller {
       incoming.writeAsBytesSync(bytes, flush: true);
     } catch (error) {
       _delete(incoming);
-      return _keepOrGiveUp(
-        live,
-        liveIsUsable,
-        <String>['could not write candidate catalogue: $error'],
-      );
+      return _keepOrGiveUp(live, liveIsUsable, <String>[
+        'could not write candidate catalogue: $error',
+      ]);
     }
 
     final validation = CatalogDatabase.validateFile(incoming.path);
@@ -234,11 +234,9 @@ class CatalogInstaller {
       _swapIn(incoming, live);
     } catch (error) {
       _delete(incoming);
-      return _keepOrGiveUp(
-        live,
-        liveIsUsable,
-        <String>['could not install candidate catalogue: $error'],
-      );
+      return _keepOrGiveUp(live, liveIsUsable, <String>[
+        'could not install candidate catalogue: $error',
+      ]);
     }
 
     return CatalogInstallResult(

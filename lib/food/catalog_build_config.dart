@@ -74,19 +74,19 @@ class BrandedEligibilityConfig {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'requireUsMarket': requireUsMarket,
-        'excludeDiscontinued': excludeDiscontinued,
-        'requireValidGtin': requireValidGtin,
-        'minKcalPer100': minKcalPer100,
-        'maxKcalPer100': maxKcalPer100,
-        'requireAllMacros': requireAllMacros,
-        'atwaterTolerance': atwaterTolerance,
-        'requireUsableServing': requireUsableServing,
-        'requireBrand': requireBrand,
-        'minNameLength': minNameLength,
-        'maxNameDigitRatio': maxNameDigitRatio,
-        'requireCategory': requireCategory,
-      };
+    'requireUsMarket': requireUsMarket,
+    'excludeDiscontinued': excludeDiscontinued,
+    'requireValidGtin': requireValidGtin,
+    'minKcalPer100': minKcalPer100,
+    'maxKcalPer100': maxKcalPer100,
+    'requireAllMacros': requireAllMacros,
+    'atwaterTolerance': atwaterTolerance,
+    'requireUsableServing': requireUsableServing,
+    'requireBrand': requireBrand,
+    'minNameLength': minNameLength,
+    'maxNameDigitRatio': maxNameDigitRatio,
+    'requireCategory': requireCategory,
+  };
 }
 
 /// Weights for ranking eligible branded records against each other.
@@ -115,12 +115,12 @@ class BrandedScoreWeights {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'nutrientCompleteness': nutrientCompleteness,
-        'massServing': massServing,
-        'nameQuality': nameQuality,
-        'recency': recency,
-        'recencyMonths': recencyMonths,
-      };
+    'nutrientCompleteness': nutrientCompleteness,
+    'massServing': massServing,
+    'nameQuality': nameQuality,
+    'recency': recency,
+    'recencyMonths': recencyMonths,
+  };
 }
 
 /// The whole branded curation stage.
@@ -190,16 +190,16 @@ class BrandedCurationConfig {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'targetCount': targetCount,
-        'candidateTargets': candidateTargets,
-        'eligibility': eligibility.toJson(),
-        'weights': weights.toJson(),
-        'categoryQuotaExponent': categoryQuotaExponent,
-        'minPerCategory': minPerCategory,
-        'collapseByGtin': collapseByGtin,
-        'collapseByBrandAndName': collapseByBrandAndName,
-        'packageSizeTokens': packageSizeTokens,
-      };
+    'targetCount': targetCount,
+    'candidateTargets': candidateTargets,
+    'eligibility': eligibility.toJson(),
+    'weights': weights.toJson(),
+    'categoryQuotaExponent': categoryQuotaExponent,
+    'minPerCategory': minPerCategory,
+    'collapseByGtin': collapseByGtin,
+    'collapseByBrandAndName': collapseByBrandAndName,
+    'packageSizeTokens': packageSizeTokens,
+  };
 }
 
 /// Which USDA datasets a catalogue build includes.
@@ -234,12 +234,12 @@ class DatasetInclusionConfig {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'includeFoundation': includeFoundation,
-        'includeSrLegacy': includeSrLegacy,
-        'includeFndds': includeFndds,
-        'includeBranded': includeBranded,
-        'fnddsFoodsOnly': fnddsFoodsOnly,
-      };
+    'includeFoundation': includeFoundation,
+    'includeSrLegacy': includeSrLegacy,
+    'includeFndds': includeFndds,
+    'includeBranded': includeBranded,
+    'fnddsFoodsOnly': fnddsFoodsOnly,
+  };
 }
 
 /// Everything the Phase 5 build pipeline needs.
@@ -265,12 +265,12 @@ class CatalogBuildConfig {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'catalogVersion': catalogVersion,
-        'fdcRelease': fdcRelease,
-        'datasets': datasets.toJson(),
-        'branded': branded.toJson(),
-        'searchDefaults': searchDefaults,
-      };
+    'catalogVersion': catalogVersion,
+    'fdcRelease': fdcRelease,
+    'datasets': datasets.toJson(),
+    'branded': branded.toJson(),
+    'searchDefaults': searchDefaults,
+  };
 
   /// Whether this config still carries provisional defaults rather than values
   /// chosen against real FDC data.

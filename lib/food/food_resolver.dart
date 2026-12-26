@@ -25,10 +25,7 @@ class FoodResolver {
   final FoodRepository _catalog;
   final FoodSnapshotRepository _snapshots;
 
-  const FoodResolver({
-    required this._catalog,
-    required this._snapshots,
-  });
+  const FoodResolver({required this._catalog, required this._snapshots});
 
   /// Resolves [foodId] through catalogue, then snapshot, then unavailable.
   Future<FoodResolution> resolve(String foodId) async {
@@ -63,9 +60,7 @@ class FoodResolver {
 
   /// Resolves several ids, preserving order.
   Future<List<FoodResolution>> resolveAll(Iterable<String> foodIds) async {
-    return <FoodResolution>[
-      for (final id in foodIds) await resolve(id),
-    ];
+    return <FoodResolution>[for (final id in foodIds) await resolve(id)];
   }
 
   /// Records a durable copy of [food] so a future reference to it survives the

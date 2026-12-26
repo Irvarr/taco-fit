@@ -106,205 +106,205 @@ class CatalogFixture {
 
   /// Foods every fixture carries unless the caller supplies its own list.
   static List<FixtureFood> get foods => <FixtureFood>[
-        // Lab-analysed generic. Fiber is a MEASURED ZERO; calcium is simply
-        // not reported. The repository must keep those distinguishable.
-        const FixtureFood(
-          source: FoodSource.usdaFoundation,
-          sourceRef: '331960',
-          name: 'Chicken, breast, boneless, skinless, raw',
-          category: 'Poultry Products',
-          kcal: 120,
-          protein: 22.5,
-          carb: 0,
-          fat: 2.62,
-          extended: <String, double>{
-            NutrientId.fiber: 0.0,
-            NutrientId.sodium: 45.0,
-            NutrientId.potassium: 370.0,
-          },
-          servings: <Serving>[
-            Serving(amount: 1, description: 'breast', grams: 174),
-            Serving(amount: 3, description: 'oz', grams: 85, isDefault: true),
-          ],
+    // Lab-analysed generic. Fiber is a MEASURED ZERO; calcium is simply
+    // not reported. The repository must keep those distinguishable.
+    const FixtureFood(
+      source: FoodSource.usdaFoundation,
+      sourceRef: '331960',
+      name: 'Chicken, breast, boneless, skinless, raw',
+      category: 'Poultry Products',
+      kcal: 120,
+      protein: 22.5,
+      carb: 0,
+      fat: 2.62,
+      extended: <String, double>{
+        NutrientId.fiber: 0.0,
+        NutrientId.sodium: 45.0,
+        NutrientId.potassium: 370.0,
+      },
+      servings: <Serving>[
+        Serving(amount: 1, description: 'breast', grams: 174),
+        Serving(amount: 3, description: 'oz', grams: 85, isDefault: true),
+      ],
+    ),
+    const FixtureFood(
+      source: FoodSource.usdaSrLegacy,
+      sourceRef: '748967',
+      name: 'Egg, whole, raw, fresh',
+      category: 'Dairy and Egg Products',
+      kcal: 143,
+      protein: 12.56,
+      carb: 0.72,
+      fat: 9.51,
+      extended: <String, double>{
+        NutrientId.cholesterol: 372.0,
+        NutrientId.vitaminD: 2.0,
+        NutrientId.sodium: 142.0,
+      },
+      servings: <Serving>[
+        Serving(amount: 1, description: 'large egg', grams: 50),
+      ],
+    ),
+    // Only reachable from the query "ribeye" via SearchAliases.
+    const FixtureFood(
+      source: FoodSource.usdaSrLegacy,
+      sourceRef: '168608',
+      name: 'Beef, rib eye steak, boneless, separable lean only, raw',
+      category: 'Beef Products',
+      kcal: 143,
+      protein: 22.3,
+      carb: 0,
+      fat: 5.4,
+    ),
+    const FixtureFood(
+      source: FoodSource.usdaFndds,
+      sourceRef: '2262079',
+      name: 'Chicken breast, grilled, no sauce',
+      category: 'Chicken, whole pieces',
+      kcal: 187,
+      protein: 29.8,
+      carb: 0,
+      fat: 6.7,
+    ),
+    const FixtureFood(
+      source: FoodSource.usdaFoundation,
+      sourceRef: '747447',
+      name: 'Broccoli, raw',
+      category: 'Vegetables and Vegetable Products',
+      kcal: 34,
+      protein: 2.82,
+      carb: 6.64,
+      fat: 0.37,
+      extended: <String, double>{
+        NutrientId.fiber: 2.6,
+        NutrientId.vitaminC: 89.2,
+      },
+      servings: <Serving>[
+        Serving(amount: 1, description: 'cup chopped', grams: 91),
+      ],
+    ),
+    // The current record for GTIN 00811620021401.
+    const FixtureFood(
+      source: FoodSource.usdaBranded,
+      sourceRef: '2032443',
+      name: 'Ultra-Filtered Milk, 2% Reduced Fat',
+      brand: 'Fairlife, LLC',
+      category: 'Milk',
+      barcode: fairlifeGtin,
+      kcal: 51,
+      protein: 5.29,
+      carb: 2.35,
+      fat: 2.06,
+      extended: <String, double>{
+        NutrientId.sodium: 47.0,
+        NutrientId.calcium: 235.0,
+      },
+      servings: <Serving>[
+        Serving(
+          amount: 1,
+          description: 'cup',
+          grams: 240,
+          isDefault: true,
+          source: ServingSource.fdcLabel,
         ),
-        const FixtureFood(
-          source: FoodSource.usdaSrLegacy,
-          sourceRef: '748967',
-          name: 'Egg, whole, raw, fresh',
-          category: 'Dairy and Egg Products',
-          kcal: 143,
-          protein: 12.56,
-          carb: 0.72,
-          fat: 9.51,
-          extended: <String, double>{
-            NutrientId.cholesterol: 372.0,
-            NutrientId.vitaminD: 2.0,
-            NutrientId.sodium: 142.0,
-          },
-          servings: <Serving>[
-            Serving(amount: 1, description: 'large egg', grams: 50),
-          ],
+      ],
+      processingLevel: 'processed',
+    ),
+    // An earlier submission of the SAME product: same GTIN, withdrawn.
+    const FixtureFood(
+      source: FoodSource.usdaBranded,
+      sourceRef: '1932443',
+      name: 'Ultra Filtered Milk 2%',
+      brand: 'Fairlife, LLC',
+      barcode: fairlifeGtin,
+      kcal: 50,
+      protein: 5.2,
+      carb: 2.4,
+      fat: 2.1,
+      supersededBy: fairlifeCurrent,
+    ),
+    // "1 container" with no published weight: unconvertible, on purpose.
+    const FixtureFood(
+      source: FoodSource.usdaBranded,
+      sourceRef: '2100001',
+      name: 'Greek Yogurt, Plain, Nonfat',
+      brand: 'Chobani',
+      barcode: '00894700010045',
+      kcal: 59,
+      protein: 10.3,
+      carb: 3.6,
+      fat: 0.4,
+      servings: <Serving>[
+        Serving(
+          amount: 1,
+          description: 'container',
+          source: ServingSource.fdcLabel,
         ),
-        // Only reachable from the query "ribeye" via SearchAliases.
-        const FixtureFood(
-          source: FoodSource.usdaSrLegacy,
-          sourceRef: '168608',
-          name: 'Beef, rib eye steak, boneless, separable lean only, raw',
-          category: 'Beef Products',
-          kcal: 143,
-          protein: 22.3,
-          carb: 0,
-          fat: 5.4,
+      ],
+    ),
+    // Three near-identical rows for one product line: dedup fodder.
+    const FixtureFood(
+      source: FoodSource.usdaBranded,
+      sourceRef: '2100002',
+      name: 'Greek Yogurt, Strawberry, 5.3 oz',
+      brand: 'Chobani',
+      kcal: 87,
+      protein: 8.8,
+      carb: 12.3,
+      fat: 0.0,
+    ),
+    const FixtureFood(
+      source: FoodSource.usdaBranded,
+      sourceRef: '2100003',
+      name: 'Greek Yogurt, Strawberry, 32 oz',
+      brand: 'Chobani',
+      kcal: 87,
+      protein: 8.8,
+      carb: 12.3,
+      fat: 0.0,
+    ),
+    const FixtureFood(
+      source: FoodSource.usdaBranded,
+      sourceRef: '2100004',
+      name: 'Greek Yogurt, Strawberry, 4 pack',
+      brand: 'Chobani',
+      kcal: 87,
+      protein: 8.8,
+      carb: 12.3,
+      fat: 0.0,
+    ),
+    const FixtureFood(
+      source: FoodSource.usdaBranded,
+      sourceRef: '2200001',
+      name: 'Peanut Butter, Creamy',
+      brand: 'Jif',
+      kcal: 588,
+      protein: 22.5,
+      carb: 22.3,
+      fat: 50.4,
+      servings: <Serving>[
+        Serving(
+          amount: 2,
+          description: 'tbsp',
+          grams: 32,
+          isDefault: true,
+          source: ServingSource.fdcLabel,
         ),
-        const FixtureFood(
-          source: FoodSource.usdaFndds,
-          sourceRef: '2262079',
-          name: 'Chicken breast, grilled, no sauce',
-          category: 'Chicken, whole pieces',
-          kcal: 187,
-          protein: 29.8,
-          carb: 0,
-          fat: 6.7,
-        ),
-        const FixtureFood(
-          source: FoodSource.usdaFoundation,
-          sourceRef: '747447',
-          name: 'Broccoli, raw',
-          category: 'Vegetables and Vegetable Products',
-          kcal: 34,
-          protein: 2.82,
-          carb: 6.64,
-          fat: 0.37,
-          extended: <String, double>{
-            NutrientId.fiber: 2.6,
-            NutrientId.vitaminC: 89.2,
-          },
-          servings: <Serving>[
-            Serving(amount: 1, description: 'cup chopped', grams: 91),
-          ],
-        ),
-        // The current record for GTIN 00811620021401.
-        const FixtureFood(
-          source: FoodSource.usdaBranded,
-          sourceRef: '2032443',
-          name: 'Ultra-Filtered Milk, 2% Reduced Fat',
-          brand: 'Fairlife, LLC',
-          category: 'Milk',
-          barcode: fairlifeGtin,
-          kcal: 51,
-          protein: 5.29,
-          carb: 2.35,
-          fat: 2.06,
-          extended: <String, double>{
-            NutrientId.sodium: 47.0,
-            NutrientId.calcium: 235.0,
-          },
-          servings: <Serving>[
-            Serving(
-              amount: 1,
-              description: 'cup',
-              grams: 240,
-              isDefault: true,
-              source: ServingSource.fdcLabel,
-            ),
-          ],
-          processingLevel: 'processed',
-        ),
-        // An earlier submission of the SAME product: same GTIN, withdrawn.
-        const FixtureFood(
-          source: FoodSource.usdaBranded,
-          sourceRef: '1932443',
-          name: 'Ultra Filtered Milk 2%',
-          brand: 'Fairlife, LLC',
-          barcode: fairlifeGtin,
-          kcal: 50,
-          protein: 5.2,
-          carb: 2.4,
-          fat: 2.1,
-          supersededBy: fairlifeCurrent,
-        ),
-        // "1 container" with no published weight: unconvertible, on purpose.
-        const FixtureFood(
-          source: FoodSource.usdaBranded,
-          sourceRef: '2100001',
-          name: 'Greek Yogurt, Plain, Nonfat',
-          brand: 'Chobani',
-          barcode: '00894700010045',
-          kcal: 59,
-          protein: 10.3,
-          carb: 3.6,
-          fat: 0.4,
-          servings: <Serving>[
-            Serving(
-              amount: 1,
-              description: 'container',
-              source: ServingSource.fdcLabel,
-            ),
-          ],
-        ),
-        // Three near-identical rows for one product line: dedup fodder.
-        const FixtureFood(
-          source: FoodSource.usdaBranded,
-          sourceRef: '2100002',
-          name: 'Greek Yogurt, Strawberry, 5.3 oz',
-          brand: 'Chobani',
-          kcal: 87,
-          protein: 8.8,
-          carb: 12.3,
-          fat: 0.0,
-        ),
-        const FixtureFood(
-          source: FoodSource.usdaBranded,
-          sourceRef: '2100003',
-          name: 'Greek Yogurt, Strawberry, 32 oz',
-          brand: 'Chobani',
-          kcal: 87,
-          protein: 8.8,
-          carb: 12.3,
-          fat: 0.0,
-        ),
-        const FixtureFood(
-          source: FoodSource.usdaBranded,
-          sourceRef: '2100004',
-          name: 'Greek Yogurt, Strawberry, 4 pack',
-          brand: 'Chobani',
-          kcal: 87,
-          protein: 8.8,
-          carb: 12.3,
-          fat: 0.0,
-        ),
-        const FixtureFood(
-          source: FoodSource.usdaBranded,
-          sourceRef: '2200001',
-          name: 'Peanut Butter, Creamy',
-          brand: 'Jif',
-          kcal: 588,
-          protein: 22.5,
-          carb: 22.3,
-          fat: 50.4,
-          servings: <Serving>[
-            Serving(
-              amount: 2,
-              description: 'tbsp',
-              grams: 32,
-              isDefault: true,
-              source: ServingSource.fdcLabel,
-            ),
-          ],
-        ),
-        // Archival is a visibility state, not a deletion.
-        const FixtureFood(
-          source: FoodSource.usdaBranded,
-          sourceRef: '2300001',
-          name: 'Protein Bar, Discontinued Flavour',
-          brand: 'Chobani',
-          kcal: 380,
-          protein: 20.0,
-          carb: 40.0,
-          fat: 12.0,
-          archived: true,
-        ),
-      ];
+      ],
+    ),
+    // Archival is a visibility state, not a deletion.
+    const FixtureFood(
+      source: FoodSource.usdaBranded,
+      sourceRef: '2300001',
+      name: 'Protein Bar, Discontinued Flavour',
+      brand: 'Chobani',
+      kcal: 380,
+      protein: 20.0,
+      carb: 40.0,
+      fat: 12.0,
+      archived: true,
+    ),
+  ];
 
   /// Writes a catalogue to [path] and returns the file.
   ///
@@ -431,31 +431,29 @@ class CatalogFixture {
     for (var i = 0; i < foods.length; i++) {
       final food = foods[i];
       final key = i + 1;
-      insertFood.execute(
-        <Object?>[
-          key,
-          food.id,
-          food.source,
-          food.sourceRef,
-          food.name,
-          // Brand is part of the indexed text, matching the Phase 2 build:
-          // "fairlife milk" has to find a food whose name says neither.
-          CatalogSchema.normalizeSearchText('${food.name} ${food.brand ?? ''}'),
-          food.brand,
-          food.category,
-          food.barcode,
-          'g',
-          food.kcal,
-          food.protein,
-          food.carb,
-          food.fat,
-          food.processingLevel,
-          FoodSource.rankingPriorFor(food.source),
-          food.archived ? 1 : 0,
-          food.supersededBy,
-          catalogVersion,
-        ],
-      );
+      insertFood.execute(<Object?>[
+        key,
+        food.id,
+        food.source,
+        food.sourceRef,
+        food.name,
+        // Brand is part of the indexed text, matching the Phase 2 build:
+        // "fairlife milk" has to find a food whose name says neither.
+        CatalogSchema.normalizeSearchText('${food.name} ${food.brand ?? ''}'),
+        food.brand,
+        food.category,
+        food.barcode,
+        'g',
+        food.kcal,
+        food.protein,
+        food.carb,
+        food.fat,
+        food.processingLevel,
+        FoodSource.rankingPriorFor(food.source),
+        food.archived ? 1 : 0,
+        food.supersededBy,
+        catalogVersion,
+      ]);
 
       for (final serving in food.servings) {
         insertServing.execute(<Object?>[

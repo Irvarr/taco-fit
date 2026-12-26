@@ -119,7 +119,9 @@ void main() {
 
     test('handles leap years', () {
       expect(
-          const DiaryDate(2024, 2, 28).nextDay, const DiaryDate(2024, 2, 29));
+        const DiaryDate(2024, 2, 28).nextDay,
+        const DiaryDate(2024, 2, 29),
+      );
       expect(const DiaryDate(2024, 2, 29).nextDay, const DiaryDate(2024, 3, 1));
       // 2100 is not a leap year despite being divisible by 4.
       expect(const DiaryDate(2100, 2, 28).nextDay, const DiaryDate(2100, 3, 1));
@@ -133,15 +135,19 @@ void main() {
 
     test('differenceInDays counts calendar days', () {
       expect(
-        const DiaryDate(2026, 8, 29).differenceInDays(
-          const DiaryDate(2026, 8, 22),
-        ),
+        const DiaryDate(
+          2026,
+          8,
+          29,
+        ).differenceInDays(const DiaryDate(2026, 8, 22)),
         7,
       );
       expect(
-        const DiaryDate(2026, 1, 1).differenceInDays(
-          const DiaryDate(2026, 12, 31),
-        ),
+        const DiaryDate(
+          2026,
+          1,
+          1,
+        ).differenceInDays(const DiaryDate(2026, 12, 31)),
         -364,
       );
     });

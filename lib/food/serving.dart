@@ -79,10 +79,10 @@ class Serving {
   /// The gram fallback that every food supports, because catalogue nutrition
   /// is stored per 100 base units.
   const Serving.grams(double gramAmount, {this.isDefault = false})
-      : amount = gramAmount,
-        description = 'g',
-        grams = gramAmount,
-        source = ServingSource.grams;
+    : amount = gramAmount,
+      description = 'g',
+      grams = gramAmount,
+      source = ServingSource.grams;
 
   /// Whether this serving can be converted to a mass.
   bool get isConvertible => grams != null && grams! > 0;
@@ -126,12 +126,12 @@ class Serving {
   /// Note what is absent: any database identifier. This map is everything a
   /// Saved Meal needs to render and scale a serving without the catalogue.
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'amount': amount,
-        'description': description,
-        if (grams != null) 'grams': grams,
-        'isDefault': isDefault,
-        'source': source,
-      };
+    'amount': amount,
+    'description': description,
+    if (grams != null) 'grams': grams,
+    'isDefault': isDefault,
+    'source': source,
+  };
 
   /// Rebuilds from [toJson]. Returns null on malformed input rather than
   /// throwing — persisted values are untrusted.

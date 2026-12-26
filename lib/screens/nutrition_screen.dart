@@ -52,8 +52,10 @@ class _NutritionScreenState extends State<NutritionScreen> {
             indicatorColor: Color(0xFFE8622A),
             indicatorSize: TabBarIndicatorSize.label,
             labelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-            unselectedLabelStyle:
-                TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
+            unselectedLabelStyle: TextStyle(
+              fontWeight: FontWeight.w400,
+              fontSize: 13,
+            ),
             tabs: [
               Tab(text: 'Overview'),
               Tab(text: 'Calories'),
@@ -122,8 +124,10 @@ class _DateToggle extends StatelessWidget {
                   Text(
                     DateFormat('MMM d, yyyy')
                         .format(activeDay.toLocalMidnight()),
-                    style:
-                        const TextStyle(fontSize: 11, color: Color(0xFF8A8A8E)),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF8A8A8E),
+                    ),
                   ),
                 ],
               ),
@@ -190,11 +194,15 @@ class _OverviewTab extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _OverviewStat('Consumed',
-                        '${d.agg.totalCalories.toStringAsFixed(0)} kcal'),
+                    _OverviewStat(
+                      'Consumed',
+                      '${d.agg.totalCalories.toStringAsFixed(0)} kcal',
+                    ),
                     const SizedBox(height: 8),
-                    _OverviewStat('Goal',
-                        '${d.goals.targetCalories.toStringAsFixed(0)} kcal'),
+                    _OverviewStat(
+                      'Goal',
+                      '${d.goals.targetCalories.toStringAsFixed(0)} kcal',
+                    ),
                     const SizedBox(height: 8),
                     _OverviewStat(
                       d.goals.isOverCalories(d.agg.totalCalories)
@@ -244,12 +252,16 @@ class _CaloriesTab extends StatelessWidget {
         _SectionCard(
           child: Column(
             children: [
-              _ValueRow('Daily total',
-                  '${d.agg.totalCalories.toStringAsFixed(0)} kcal',
-                  bold: true),
+              _ValueRow(
+                'Daily total',
+                '${d.agg.totalCalories.toStringAsFixed(0)} kcal',
+                bold: true,
+              ),
               const Divider(height: 20, color: Color(0xFFF2F2F7)),
               _ValueRow(
-                  'Goal', '${d.goals.targetCalories.toStringAsFixed(0)} kcal'),
+                'Goal',
+                '${d.goals.targetCalories.toStringAsFixed(0)} kcal',
+              ),
               const SizedBox(height: 6),
               _ValueRow(
                 d.goals.isOverCalories(d.agg.totalCalories)
@@ -266,15 +278,13 @@ class _CaloriesTab extends StatelessWidget {
         const SizedBox(height: 16),
         const _SectionHeader('Calories by Meal'),
         const SizedBox(height: 8),
-        ...d.agg.mealGroups.map((g) => _MealCalBar(
-              group: g,
-              maxCals: d.goals.targetCalories,
-            )),
+        ...d.agg.mealGroups.map(
+          (g) => _MealCalBar(group: g, maxCals: d.goals.targetCalories),
+        ),
         const SizedBox(height: 8),
         _LogFoodButton(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const LogMealScreen()),
-          ),
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const LogMealScreen())),
         ),
       ],
     );
@@ -297,12 +307,7 @@ class _MacrosTab extends StatelessWidget {
         _SectionCard(
           child: Row(
             children: [
-              _MacroPie(
-                proteinPct: aP,
-                carbsPct: aC,
-                fatsPct: aF,
-                size: 112,
-              ),
+              _MacroPie(proteinPct: aP, carbsPct: aC, fatsPct: aF, size: 112),
               const SizedBox(width: 20),
               Expanded(
                 child: Column(
@@ -426,18 +431,22 @@ class _OverviewStat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-              fontSize: 11,
-              color: Color(0xFF8A8A8E),
-              fontWeight: FontWeight.w400,
-            )),
-        Text(value,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color: valueColor ?? const Color(0xFF1C1C1E),
-            )),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            color: Color(0xFF8A8A8E),
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: valueColor ?? const Color(0xFF1C1C1E),
+          ),
+        ),
       ],
     );
   }
@@ -454,18 +463,25 @@ class _MealTotalRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(12)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Row(
         children: [
-          Icon(MealCategory.iconFor(group.category),
-              size: 16, color: const Color(0xFF636366)),
+          Icon(
+            MealCategory.iconFor(group.category),
+            size: 16,
+            color: const Color(0xFF636366),
+          ),
           const SizedBox(width: 8),
-          Text(group.label,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF1C1C1E),
-              )),
+          Text(
+            group.label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF1C1C1E),
+            ),
+          ),
           const Spacer(),
           Text(
             '${group.calories.toStringAsFixed(0)} kcal  '
@@ -488,32 +504,39 @@ class _MealCalBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fraction =
-        maxCals > 0 ? (group.calories / maxCals).clamp(0.0, 1.0) : 0.0;
+    final fraction = maxCals > 0
+        ? (group.calories / maxCals).clamp(0.0, 1.0)
+        : 0.0;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(14)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(group.label,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF1C1C1E),
-                  )),
+              Text(
+                group.label,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF1C1C1E),
+                ),
+              ),
               const Spacer(),
-              Text('${group.calories.toStringAsFixed(0)} kcal',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF636366),
-                    fontWeight: FontWeight.w500,
-                  )),
+              Text(
+                '${group.calories.toStringAsFixed(0)} kcal',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF636366),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -543,12 +566,17 @@ class _MealMacroCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(14)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ValueRow(group.label, '${group.calories.toStringAsFixed(0)} kcal',
-              bold: true),
+          _ValueRow(
+            group.label,
+            '${group.calories.toStringAsFixed(0)} kcal',
+            bold: true,
+          ),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -576,16 +604,20 @@ class _MealNutrientCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(14)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(group.label,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF1C1C1E),
-              )),
+          Text(
+            group.label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF1C1C1E),
+            ),
+          ),
           const SizedBox(height: 8),
           _ValueRow('Calories', '${group.calories.toStringAsFixed(0)} kcal'),
           _ValueRow('Protein', '${group.protein.toStringAsFixed(0)} g'),
@@ -622,8 +654,10 @@ class _MacroCompareRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _ValueRow(label,
-            '${consumed.toStringAsFixed(0)}g / ${goal.toStringAsFixed(0)}g'),
+        _ValueRow(
+          label,
+          '${consumed.toStringAsFixed(0)}g / ${goal.toStringAsFixed(0)}g',
+        ),
         const SizedBox(height: 6),
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
@@ -640,7 +674,10 @@ class _MacroCompareRow extends StatelessWidget {
         Text(
           'Actual ${actualPct.toStringAsFixed(1)}% / Goal ${goalPct.toStringAsFixed(1)}%',
           style: TextStyle(
-              fontSize: 11, color: accentColor, fontWeight: FontWeight.w500),
+            fontSize: 11,
+            color: accentColor,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ],
     );
@@ -750,15 +787,19 @@ class _DonutLegend extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF636366))),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: Color(0xFF636366)),
+        ),
         const Spacer(),
-        Text('${pct.toStringAsFixed(1)}%',
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF1C1C1E),
-            )),
+        Text(
+          '${pct.toStringAsFixed(1)}%',
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF1C1C1E),
+          ),
+        ),
       ],
     );
   }
@@ -784,7 +825,10 @@ class _MacroChip extends StatelessWidget {
           '$label ${value.toStringAsFixed(0)}g',
           textAlign: TextAlign.center,
           style: TextStyle(
-              color: color, fontSize: 12, fontWeight: FontWeight.w700),
+            color: color,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
     );

@@ -68,10 +68,7 @@ void main() {
     });
 
     test('rejects an unknown source rather than inventing a namespace', () {
-      expect(
-        () => FoodId.forSource('not_a_source', '1'),
-        throwsArgumentError,
-      );
+      expect(() => FoodId.forSource('not_a_source', '1'), throwsArgumentError);
     });
   });
 
@@ -99,7 +96,7 @@ void main() {
         'usda:',
         ':171077',
         'usda::171077',
-        'a:b:c:d'
+        'a:b:c:d',
       ]) {
         expect(FoodId.sourceOf(bad), isNull, reason: 'parsed ${bad ?? "null"}');
       }
@@ -190,7 +187,7 @@ void main() {
         'abc',
         '12345abc678',
         '123456789012345',
-        '00000000000000'
+        '00000000000000',
       ]) {
         expect(
           Gtin.normalize(bad),
@@ -206,13 +203,15 @@ void main() {
       expect(Gtin.sameProduct('049000050103', 'junk'), isFalse);
     });
 
-    test('check digit validation is available but not applied by normalize',
-        () {
-      // USDA branded data contains records whose check digit fails; dropping
-      // them would lose real products, so it is a quality signal only.
-      expect(Gtin.normalize('00049000050103'), isNotNull);
-      expect(Gtin.hasValidCheckDigit('00000012345670'), isTrue);
-      expect(Gtin.hasValidCheckDigit('00000012345671'), isFalse);
-    });
+    test(
+      'check digit validation is available but not applied by normalize',
+      () {
+        // USDA branded data contains records whose check digit fails; dropping
+        // them would lose real products, so it is a quality signal only.
+        expect(Gtin.normalize('00049000050103'), isNotNull);
+        expect(Gtin.hasValidCheckDigit('00000012345670'), isTrue);
+        expect(Gtin.hasValidCheckDigit('00000012345671'), isFalse);
+      },
+    );
   });
 }

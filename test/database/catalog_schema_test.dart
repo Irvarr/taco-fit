@@ -16,15 +16,16 @@ void main() {
   group('tables', () {
     test('declares every table the architecture requires', () {
       expect(
-          CatalogSchema.tables,
-          containsAll(<String>[
-            'catalog_meta',
-            'nutrient',
-            'food',
-            'serving',
-            'food_nutrient',
-            'food_fts',
-          ]));
+        CatalogSchema.tables,
+        containsAll(<String>[
+          'catalog_meta',
+          'nutrient',
+          'food',
+          'serving',
+          'food_nutrient',
+          'food_fts',
+        ]),
+      );
     });
 
     test('every declared food column appears in the DDL', () {
@@ -52,18 +53,26 @@ void main() {
 
   group('identity: public string id vs internal integer key', () {
     test('food carries both, and the public id is unique', () {
-      expect(CatalogSchema.createFood,
-          contains('key              INTEGER PRIMARY KEY'));
-      expect(CatalogSchema.createFood,
-          contains('id               TEXT NOT NULL UNIQUE'));
+      expect(
+        CatalogSchema.createFood,
+        contains('key              INTEGER PRIMARY KEY'),
+      );
+      expect(
+        CatalogSchema.createFood,
+        contains('id               TEXT NOT NULL UNIQUE'),
+      );
     });
 
     test('the nutrient join table uses INTEGER keys, not TEXT', () {
       // Measured: TEXT keys cost 59% of this table and 31% of the catalogue.
       expect(
-          CatalogSchema.createFoodNutrient, contains('food_key     INTEGER'));
+        CatalogSchema.createFoodNutrient,
+        contains('food_key     INTEGER'),
+      );
       expect(
-          CatalogSchema.createFoodNutrient, contains('nutrient_key INTEGER'));
+        CatalogSchema.createFoodNutrient,
+        contains('nutrient_key INTEGER'),
+      );
       expect(
         CatalogSchema.createFoodNutrient,
         isNot(contains('food_id TEXT')),
@@ -169,7 +178,7 @@ void main() {
         'kcal_100',
         'protein_100',
         'carb_100',
-        'fat_100'
+        'fat_100',
       ]) {
         expect(CatalogSchema.createFoodFts, isNot(contains(numeric)));
       }
@@ -179,13 +188,14 @@ void main() {
   group('catalogue metadata', () {
     test('declares the keys a catalogue must carry', () {
       expect(
-          CatalogSchema.requiredMetaKeys,
-          containsAll(<String>[
-            'catalog_schema_version',
-            'catalog_version',
-            'fdc_release',
-            'built_at',
-          ]));
+        CatalogSchema.requiredMetaKeys,
+        containsAll(<String>[
+          'catalog_schema_version',
+          'catalog_version',
+          'fdc_release',
+          'built_at',
+        ]),
+      );
     });
 
     test('catalogue schema version is separate from the Hive one', () {
@@ -212,8 +222,9 @@ void main() {
       }
 
       final foodIndex = statements.indexOf(CatalogSchema.createFood);
-      final firstIndexStatement =
-          statements.indexOf(CatalogSchema.createIndexes.first);
+      final firstIndexStatement = statements.indexOf(
+        CatalogSchema.createIndexes.first,
+      );
       expect(foodIndex, lessThan(firstIndexStatement));
     });
 

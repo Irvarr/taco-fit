@@ -4,6 +4,7 @@
 // Pure CustomPainter — no external chart library needed.
 
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 class CircularCalorieProgress extends StatelessWidget {
@@ -18,26 +19,26 @@ class CircularCalorieProgress extends StatelessWidget {
     super.key,
     required this.consumed,
     required this.goal,
-    this.size         = 140,
+    this.size = 140,
     this.progressColor = const Color(0xFFE8622A),
-    this.overColor     = const Color(0xFFEF5350),
-    this.trackColor    = const Color(0xFF3A3A3C),
+    this.overColor = const Color(0xFFEF5350),
+    this.trackColor = const Color(0xFF3A3A3C),
   });
 
   @override
   Widget build(BuildContext context) {
     final progress = goal > 0 ? (consumed / goal).clamp(0.0, 1.0) : 0.0;
-    final isOver   = consumed > goal;
-    final color    = isOver ? overColor : progressColor;
+    final isOver = consumed > goal;
+    final color = isOver ? overColor : progressColor;
 
     return SizedBox(
       width: size,
       height: size,
       child: CustomPaint(
         painter: _RingPainter(
-          progress:    progress,
-          ringColor:   color,
-          trackColor:  trackColor,
+          progress: progress,
+          ringColor: color,
+          trackColor: trackColor,
           strokeWidth: size * 0.09,
         ),
         child: Center(
@@ -88,16 +89,16 @@ class _RingPainter extends CustomPainter {
     final radius = (size.width - strokeWidth) / 2;
 
     final trackPaint = Paint()
-      ..color       = trackColor
-      ..style       = PaintingStyle.stroke
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..strokeCap   = StrokeCap.round;
+      ..strokeCap = StrokeCap.round;
 
     final progressPaint = Paint()
-      ..color       = ringColor
-      ..style       = PaintingStyle.stroke
+      ..color = ringColor
+      ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
-      ..strokeCap   = StrokeCap.round;
+      ..strokeCap = StrokeCap.round;
 
     // Track (full circle)
     canvas.drawCircle(center, radius, trackPaint);
@@ -116,8 +117,8 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.progress   != progress   ||
-      old.ringColor  != ringColor  ||
+      old.progress != progress ||
+      old.ringColor != ringColor ||
       old.trackColor != trackColor ||
       old.strokeWidth != strokeWidth;
 }

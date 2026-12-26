@@ -27,20 +27,20 @@ class _LogMealScreenState extends State<LogMealScreen> {
   _Step _step = _Step.search;
 
   final _searchController = TextEditingController();
-  final _searchFocus      = FocusNode();
-  List<Food> _results     = [];
+  final _searchFocus = FocusNode();
+  List<Food> _results = [];
 
-  Food?  _selectedFood;
+  Food? _selectedFood;
   double _grams = 100;
-  final  _gramController = TextEditingController(text: '100');
-  final  _gramFocus      = FocusNode();
+  final _gramController = TextEditingController(text: '100');
+  final _gramFocus = FocusNode();
   late String _category;
 
   double get _previewCalories => _selectedFood?.caloriesForGrams(_grams) ?? 0;
-  double get _previewProtein  => _selectedFood?.proteinForGrams(_grams) ?? 0;
-  double get _previewCarbs    => _selectedFood?.carbsForGrams(_grams) ?? 0;
-  double get _previewFats     => _selectedFood?.fatsForGrams(_grams) ?? 0;
-  bool   get _canSave         => _selectedFood != null && _grams > 0;
+  double get _previewProtein => _selectedFood?.proteinForGrams(_grams) ?? 0;
+  double get _previewCarbs => _selectedFood?.carbsForGrams(_grams) ?? 0;
+  double get _previewFats => _selectedFood?.fatsForGrams(_grams) ?? 0;
+  bool get _canSave => _selectedFood != null && _grams > 0;
 
   @override
   void initState() {
@@ -72,7 +72,7 @@ class _LogMealScreenState extends State<LogMealScreen> {
     _searchFocus.unfocus();
     setState(() {
       _selectedFood = food;
-      _step  = _Step.serve;
+      _step = _Step.serve;
       _grams = 100;
       _gramController.text = '100';
     });
@@ -132,9 +132,7 @@ class _LogMealScreenState extends State<LogMealScreen> {
             child: child,
           ),
         ),
-        child: _step == _Step.search
-            ? _buildSearchStep()
-            : _buildServeStep(),
+        child: _step == _Step.search ? _buildSearchStep() : _buildServeStep(),
       ),
     );
   }
@@ -206,8 +204,11 @@ class _LogMealScreenState extends State<LogMealScreen> {
                 valueListenable: _searchController,
                 builder: (_, value, _) => value.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.cancel_rounded,
-                            color: Color(0xFFAEAEB2), size: 20),
+                        icon: const Icon(
+                          Icons.cancel_rounded,
+                          color: Color(0xFFAEAEB2),
+                          size: 20,
+                        ),
                         onPressed: () {
                           _searchController.clear();
                           _onSearchChanged('');
@@ -221,8 +222,10 @@ class _LogMealScreenState extends State<LogMealScreen> {
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide.none,
               ),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
             ),
           ),
         ),
@@ -245,17 +248,17 @@ class _LogMealScreenState extends State<LogMealScreen> {
           child: !FoodDataLoader.isLoaded
               ? _buildFoodDataUnavailable()
               : _results.isEmpty
-                  ? _buildNoResults()
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      itemCount: _results.length,
-                      itemBuilder: (context, index) => _FoodResultTile(
-                        food: _results[index],
-                        onTap: () => _onFoodSelected(_results[index]),
-                      ),
-                    ),
+              ? _buildNoResults()
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  itemCount: _results.length,
+                  itemBuilder: (context, index) => _FoodResultTile(
+                    food: _results[index],
+                    onTap: () => _onFoodSelected(_results[index]),
+                  ),
+                ),
         ),
       ],
     );
@@ -365,15 +368,9 @@ class _LogMealScreenState extends State<LogMealScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          _PresetChips(
-            selectedGrams: _grams,
-            onSelect: _selectPreset,
-          ),
+          _PresetChips(selectedGrams: _grams, onSelect: _selectPreset),
           const SizedBox(height: 14),
-          _GramInputField(
-            controller: _gramController,
-            focusNode: _gramFocus,
-          ),
+          _GramInputField(controller: _gramController, focusNode: _gramFocus),
 
           const SizedBox(height: 20),
 
@@ -451,9 +448,7 @@ class _CategoryPicker extends StatelessWidget {
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? const Color(0xFFE8622A)
-                      : Colors.white,
+                  color: isSelected ? const Color(0xFFE8622A) : Colors.white,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isSelected
@@ -468,7 +463,9 @@ class _CategoryPicker extends StatelessWidget {
                     Icon(
                       MealCategory.iconFor(cat),
                       size: 18,
-                      color: isSelected ? Colors.white : const Color(0xFF636366),
+                      color: isSelected
+                          ? Colors.white
+                          : const Color(0xFF636366),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -552,7 +549,9 @@ class _FoodResultTile extends StatelessWidget {
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 2),
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: levelColor.withValues(alpha: 0.10),
                             borderRadius: BorderRadius.circular(20),
@@ -768,16 +767,18 @@ class _PresetChips extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: _presets
-          .map((g) => Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: _PresetChip(
-                    grams: g,
-                    isSelected: selectedGrams == g,
-                    onTap: () => onSelect(g),
-                  ),
+          .map(
+            (g) => Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: _PresetChip(
+                  grams: g,
+                  isSelected: selectedGrams == g,
+                  onTap: () => onSelect(g),
                 ),
-              ))
+              ),
+            ),
+          )
           .toList(),
     );
   }
@@ -880,13 +881,12 @@ class _GramInputField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(
-            color: Color(0xFFE8622A),
-            width: 2,
-          ),
+          borderSide: const BorderSide(color: Color(0xFFE8622A), width: 2),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
       ),
     );
   }
@@ -980,10 +980,7 @@ class _ActivePreview extends StatelessWidget {
               padding: EdgeInsets.only(left: 6, bottom: 6),
               child: Text(
                 'kcal',
-                style: TextStyle(
-                  color: Color(0xFF636366),
-                  fontSize: 15,
-                ),
+                style: TextStyle(color: Color(0xFF636366), fontSize: 15),
               ),
             ),
           ],
@@ -1063,10 +1060,7 @@ class _EmptyPreview extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 8),
         child: Text(
           'Enter a serving size to see nutrition',
-          style: TextStyle(
-            color: Color(0xFFAEAEB2),
-            fontSize: 13,
-          ),
+          style: TextStyle(color: Color(0xFFAEAEB2), fontSize: 13),
         ),
       ),
     );

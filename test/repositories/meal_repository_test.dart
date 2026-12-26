@@ -51,8 +51,10 @@ void main() {
 
   group('save and read', () {
     test('a saved entry can be read back by ID', () async {
-      final entry =
-          buildEntry(id: 'a', diaryDate: const DiaryDate(2026, 8, 29));
+      final entry = buildEntry(
+        id: 'a',
+        diaryDate: const DiaryDate(2026, 8, 29),
+      );
       await repository.addMeal(entry);
 
       final loaded = repository.getMealById('a');
@@ -79,15 +81,19 @@ void main() {
       expect(loaded.diaryDate, const DiaryDate(2026, 8, 29));
     });
 
-    test('the record ID is the storage key, so re-adding does not duplicate',
-        () async {
-      final entry =
-          buildEntry(id: 'a', diaryDate: const DiaryDate(2026, 8, 29));
-      await repository.addMeal(entry);
-      await repository.addMeal(entry);
+    test(
+      'the record ID is the storage key, so re-adding does not duplicate',
+      () async {
+        final entry = buildEntry(
+          id: 'a',
+          diaryDate: const DiaryDate(2026, 8, 29),
+        );
+        await repository.addMeal(entry);
+        await repository.addMeal(entry);
 
-      expect(repository.getAllMeals().length, 1);
-    });
+        expect(repository.getAllMeals().length, 1);
+      },
+    );
   });
 
   group('date isolation', () {
@@ -112,10 +118,7 @@ void main() {
     });
 
     test('a day with no entries returns an empty list', () {
-      expect(
-        repository.getMealsForDate(const DiaryDate(2026, 1, 1)),
-        isEmpty,
-      );
+      expect(repository.getMealsForDate(const DiaryDate(2026, 1, 1)), isEmpty);
     });
 
     test('deleting from one day leaves other days intact', () async {
@@ -167,10 +170,10 @@ void main() {
         ),
       );
 
-      expect(
-        repository.getMealsForDate(day).map((e) => e.id),
-        ['morning', 'evening'],
-      );
+      expect(repository.getMealsForDate(day).map((e) => e.id), [
+        'morning',
+        'evening',
+      ]);
     });
   });
 
@@ -208,9 +211,7 @@ void main() {
       );
       await repository.addMeal(original);
 
-      await repository.updateMeal(
-        original.copyWith(grams: 200, calories: 330),
-      );
+      await repository.updateMeal(original.copyWith(grams: 200, calories: 330));
 
       final loaded = repository.getMealById('a')!;
       expect(loaded.grams, 200);
@@ -249,19 +250,18 @@ void main() {
       );
     });
 
-    test('updating a missing entry throws instead of silently inserting',
-        () async {
-      final orphan = buildEntry(
-        id: 'never-saved',
-        diaryDate: const DiaryDate(2026, 8, 29),
-      );
+    test(
+      'updating a missing entry throws instead of silently inserting',
+      () async {
+        final orphan = buildEntry(
+          id: 'never-saved',
+          diaryDate: const DiaryDate(2026, 8, 29),
+        );
 
-      expect(
-        () => repository.updateMeal(orphan),
-        throwsA(isA<StateError>()),
-      );
-      expect(repository.getAllMeals(), isEmpty);
-    });
+        expect(() => repository.updateMeal(orphan), throwsA(isA<StateError>()));
+        expect(repository.getAllMeals(), isEmpty);
+      },
+    );
   });
 
   group('delete', () {

@@ -57,15 +57,15 @@ class UserGoals extends HiveObject {
   });
 
   factory UserGoals.defaults() => UserGoals(
-        calories: 2000,
-        protein: 150,
-        carbs: 200,
-        fats: 2000 * 0.30 / 9,
-        goalMode: modePercent,
-        proteinPct: 30.0,
-        carbsPct: 40.0,
-        fatsPct: 30.0,
-      );
+    calories: 2000,
+    protein: 150,
+    carbs: 200,
+    fats: 2000 * 0.30 / 9,
+    goalMode: modePercent,
+    proteinPct: 30.0,
+    carbsPct: 40.0,
+    fatsPct: 30.0,
+  );
 
   // ─── Effective gram targets ────────────────────────────────────────────────
   // Protein/carbs = 4 kcal/g, fat = 9 kcal/g.
@@ -91,11 +91,11 @@ class UserGoals extends HiveObject {
       displayProteinPct + displayCarbsPct + displayFatsPct;
 
   UserGoals synced() => copyWith(
-        goalMode: modePercent,
-        proteinPct: displayProteinPct,
-        carbsPct: displayCarbsPct,
-        fatsPct: displayFatsPct,
-      );
+    goalMode: modePercent,
+    proteinPct: displayProteinPct,
+    carbsPct: displayCarbsPct,
+    fatsPct: displayFatsPct,
+  );
 
   UserGoals normalized() {
     final rawPctTotal = proteinPct + carbsPct + fatsPct;
@@ -123,20 +123,20 @@ class UserGoals extends HiveObject {
     double? proteinPct,
     double? carbsPct,
     double? fatsPct,
-  }) =>
-      UserGoals(
-        calories: calories ?? this.calories,
-        protein: protein ?? this.protein,
-        carbs: carbs ?? this.carbs,
-        fats: fats ?? this.fats,
-        goalMode: goalMode ?? this.goalMode,
-        proteinPct: proteinPct ?? this.proteinPct,
-        carbsPct: carbsPct ?? this.carbsPct,
-        fatsPct: fatsPct ?? this.fatsPct,
-      );
+  }) => UserGoals(
+    calories: calories ?? this.calories,
+    protein: protein ?? this.protein,
+    carbs: carbs ?? this.carbs,
+    fats: fats ?? this.fats,
+    goalMode: goalMode ?? this.goalMode,
+    proteinPct: proteinPct ?? this.proteinPct,
+    carbsPct: carbsPct ?? this.carbsPct,
+    fatsPct: fatsPct ?? this.fatsPct,
+  );
 
   @override
-  String toString() => 'UserGoals(${calories.toStringAsFixed(0)} kcal | '
+  String toString() =>
+      'UserGoals(${calories.toStringAsFixed(0)} kcal | '
       'P:${effectiveProtein.toStringAsFixed(0)}g '
       'C:${effectiveCarbs.toStringAsFixed(0)}g '
       'F:${effectiveFats.toStringAsFixed(0)}g | mode:$goalMode)';

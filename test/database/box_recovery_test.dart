@@ -16,18 +16,18 @@ import 'package:macro_taco/models/meal_entry.dart';
 import '../support/hive_test_harness.dart';
 
 MealEntry _meal(int i) => MealEntry(
-      id: '$i',
-      foodId: 'food',
-      foodName: 'Meal $i',
-      grams: 100,
-      calories: 100,
-      protein: 1,
-      carbs: 1,
-      fats: 1,
-      processingLevel: 'processed',
-      loggedAt: DateTime(2026, 1, 1, 8, i),
-      diaryDateIso: '2026-01-01',
-    );
+  id: '$i',
+  foodId: 'food',
+  foodName: 'Meal $i',
+  grams: 100,
+  calories: 100,
+  protein: 1,
+  carbs: 1,
+  fats: 1,
+  processingLevel: 'processed',
+  loggedAt: DateTime(2026, 1, 1, 8, i),
+  diaryDateIso: '2026-01-01',
+);
 
 void main() {
   late HiveTestStore store;
@@ -67,9 +67,9 @@ void main() {
   Future<void> open() => HiveSetup.initAt(store.directory.path);
 
   Set<String> without(Set<int> missing) => <String>{
-        for (var i = 0; i < 10; i++)
-          if (!missing.contains(i)) '$i',
-      };
+    for (var i = 0; i < 10; i++)
+      if (!missing.contains(i)) '$i',
+  };
 
   test('a healthy store opens with no repair and no copies', () async {
     await open();
@@ -99,8 +99,11 @@ void main() {
   });
 
   test('a corrupt length field does not hide the records after it', () async {
-    damage((bytes) => ByteData.sublistView(bytes)
-        .setUint32(offsets[4], 0x7FFFFFFF, Endian.little));
+    damage(
+      (bytes) =>
+          ByteData.sublistView(bytes)
+              .setUint32(offsets[4], 0x7FFFFFFF, Endian.little),
+    );
     await open();
     expect(HiveSetup.mealsBox.keys.toSet(), without({4}));
   });
@@ -129,17 +132,19 @@ void main() {
     expect(HiveSetup.mealsBox.keys.toSet(), without({9}));
   });
 
-  test('a repaired store is healthy: it takes writes and reopens clean',
-      () async {
-    damage((bytes) => bytes[offsets[2] + 30] ^= 0xFF);
-    await open();
-    await HiveSetup.mealsBox.put('new', _meal(42));
-    await store.restart();
+  test(
+    'a repaired store is healthy: it takes writes and reopens clean',
+    () async {
+      damage((bytes) => bytes[offsets[2] + 30] ^= 0xFF);
+      await open();
+      await HiveSetup.mealsBox.put('new', _meal(42));
+      await store.restart();
 
-    expect(HiveSetup.mealsBox.length, 10);
-    expect(HiveSetup.recoveries, isEmpty);
-    expect(preserved(), hasLength(1));
-  });
+      expect(HiveSetup.mealsBox.length, 10);
+      expect(HiveSetup.recoveries, isEmpty);
+      expect(preserved(), hasLength(1));
+    },
+  );
 
   test('if the original cannot be copied, nothing is changed', () async {
     final damaged = damage((bytes) => bytes[offsets[2] + 30] ^= 0xFF);
@@ -158,8 +163,7 @@ void main() {
     expect(file.readAsBytesSync(), damaged);
   });
 
-  test('an error that is not damage is rethrown and the file left alone',
-      () async {
+  test('an error that is not damage is rethrown and the file left alone', () async {
     // Not a Hive problem at all: the same healthy file, opened with a type the
     // running app does not know.
     final before = file.readAsBytesSync();

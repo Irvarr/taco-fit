@@ -58,12 +58,14 @@ class _EmptyHistory extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('No history yet',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1C1C1E),
-              )),
+          Text(
+            'No history yet',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF1C1C1E),
+            ),
+          ),
           SizedBox(height: 6),
           Text(
             'Log some food and it will appear here.',
@@ -88,8 +90,9 @@ class _DayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress =
-        calorieGoal > 0 ? aggregation.totalCalories / calorieGoal * 100 : 0.0;
+    final progress = calorieGoal > 0
+        ? aggregation.totalCalories / calorieGoal * 100
+        : 0.0;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -292,8 +295,10 @@ class _HistoryFoodRow extends StatelessWidget {
                     'P${meal.protein.toStringAsFixed(0)} '
                     'C${meal.carbs.toStringAsFixed(0)} '
                     'F${meal.fats.toStringAsFixed(0)}',
-                    style:
-                        const TextStyle(fontSize: 10, color: Color(0xFF8A8A8E)),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: Color(0xFF8A8A8E),
+                    ),
                   ),
                 ],
               ),
@@ -336,26 +341,34 @@ class _HistoryFoodRow extends StatelessWidget {
     context.read<MealLogProvider>().deleteMeal(meal.id);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text('${meal.foodName} deleted'),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${meal.foodName} deleted'),
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   void _reLog(BuildContext context) {
     context.read<MealLogProvider>().reLogMeal(meal);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text('${meal.foodName} re-logged to today'),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${meal.foodName} re-logged to today'),
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   static String _formatTime(DateTime dt) {

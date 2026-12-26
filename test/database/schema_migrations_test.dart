@@ -78,20 +78,22 @@ void main() {
       expect(migrated.diaryDate, const DiaryDate(2026, 8, 29));
     });
 
-    test('the backfilled day matches what the entry already displayed as',
-        () async {
-      final loggedAt = DateTime(2026, 8, 29, 22, 45);
-      await HiveSetup.mealsBox.put(
-        'legacy-1',
-        legacyEntry(id: 'legacy-1', loggedAt: loggedAt),
-      );
-      // The day the pre-migration fallback would have shown.
-      final expected = DiaryDate.fromDateTime(loggedAt);
+    test(
+      'the backfilled day matches what the entry already displayed as',
+      () async {
+        final loggedAt = DateTime(2026, 8, 29, 22, 45);
+        await HiveSetup.mealsBox.put(
+          'legacy-1',
+          legacyEntry(id: 'legacy-1', loggedAt: loggedAt),
+        );
+        // The day the pre-migration fallback would have shown.
+        final expected = DiaryDate.fromDateTime(loggedAt);
 
-      await SchemaMigrations.run();
+        await SchemaMigrations.run();
 
-      expect(HiveSetup.mealsBox.get('legacy-1')!.diaryDate, expected);
-    });
+        expect(HiveSetup.mealsBox.get('legacy-1')!.diaryDate, expected);
+      },
+    );
 
     test('preserves every other field on the record', () async {
       final original = legacyEntry(
@@ -232,19 +234,21 @@ void main() {
       expect(HiveSetup.mealsBox.length, 1, reason: 'must not delete records');
     });
 
-    test('a corrupt version marker is treated as unmigrated, not fatal',
-        () async {
-      await HiveSetup.appMetaBox.put(SchemaMigrations.versionKey, 'garbage');
-      await HiveSetup.mealsBox.put(
-        'legacy-1',
-        legacyEntry(id: 'legacy-1', loggedAt: DateTime(2026, 8, 29, 13)),
-      );
+    test(
+      'a corrupt version marker is treated as unmigrated, not fatal',
+      () async {
+        await HiveSetup.appMetaBox.put(SchemaMigrations.versionKey, 'garbage');
+        await HiveSetup.mealsBox.put(
+          'legacy-1',
+          legacyEntry(id: 'legacy-1', loggedAt: DateTime(2026, 8, 29, 13)),
+        );
 
-      final report = await SchemaMigrations.run();
+        final report = await SchemaMigrations.run();
 
-      expect(report.fromVersion, 0);
-      expect(report.mealEntriesBackfilled, 1);
-      expect(HiveSetup.mealsBox.length, 1);
-    });
+        expect(report.fromVersion, 0);
+        expect(report.mealEntriesBackfilled, 1);
+        expect(HiveSetup.mealsBox.length, 1);
+      },
+    );
   });
 }

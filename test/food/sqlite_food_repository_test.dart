@@ -66,11 +66,13 @@ void main() {
       expect(idsOf(results), contains(CatalogFixture.eggWholeRaw));
     });
 
-    test('narrows as the user types, treating the last token as a prefix',
-        () async {
-      final results = await repository.search('brocc');
-      expect(idsOf(results), contains(CatalogFixture.broccoliRaw));
-    });
+    test(
+      'narrows as the user types, treating the last token as a prefix',
+      () async {
+        final results = await repository.search('brocc');
+        expect(idsOf(results), contains(CatalogFixture.broccoliRaw));
+      },
+    );
 
     test('requires every token, so extra words narrow the result', () async {
       final broad = await repository.search('chicken');
@@ -92,19 +94,21 @@ void main() {
       expect(idsOf(results), contains(CatalogFixture.ribEyeRaw));
     });
 
-    test('ranks lab-analysed generic foods above prepared-food records',
-        () async {
-      final results = await repository.search('chicken breast');
-      final ids = idsOf(results);
+    test(
+      'ranks lab-analysed generic foods above prepared-food records',
+      () async {
+        final results = await repository.search('chicken breast');
+        final ids = idsOf(results);
 
-      expect(ids, contains(CatalogFixture.chickenBreastRaw));
-      expect(ids, contains(CatalogFixture.chickenBreastGrilled));
-      expect(
-        ids.indexOf(CatalogFixture.chickenBreastRaw),
-        lessThan(ids.indexOf(CatalogFixture.chickenBreastGrilled)),
-        reason: 'the Foundation record carries the higher source prior',
-      );
-    });
+        expect(ids, contains(CatalogFixture.chickenBreastRaw));
+        expect(ids, contains(CatalogFixture.chickenBreastGrilled));
+        expect(
+          ids.indexOf(CatalogFixture.chickenBreastRaw),
+          lessThan(ids.indexOf(CatalogFixture.chickenBreastGrilled)),
+          reason: 'the Foundation record carries the higher source prior',
+        );
+      },
+    );
 
     test('an empty or punctuation-only query returns nothing', () async {
       for (final query in ['', '   ', ',,,', '---']) {
@@ -117,10 +121,12 @@ void main() {
       expect(results.length, 1);
     });
 
-    test('a non-positive limit returns nothing rather than everything',
-        () async {
-      expect(await repository.search('chicken', limit: 0), isEmpty);
-    });
+    test(
+      'a non-positive limit returns nothing rather than everything',
+      () async {
+        expect(await repository.search('chicken', limit: 0), isEmpty);
+      },
+    );
 
     test('withdrawn and archived records never appear in results', () async {
       final milk = await repository.search('milk');
@@ -131,38 +137,44 @@ void main() {
       expect(idsOf(bar), isNot(contains(CatalogFixture.archivedBar)));
     });
 
-    test('FTS operator syntax typed into the search box is treated as text',
-        () async {
-      // Unquoted, each of these is a syntax error or a query the user did not
-      // mean. None may reach the FTS parser, and none may throw.
-      for (final query in [
-        'chicken AND',
-        'chicken OR',
-        'NEAR(chicken',
-        'chicken "',
-        '"',
-        '*',
-        'chicken^2',
-        'chicken:breast',
-      ]) {
+    test(
+      'FTS operator syntax typed into the search box is treated as text',
+      () async {
+        // Unquoted, each of these is a syntax error or a query the user did not
+        // mean. None may reach the FTS parser, and none may throw.
+        for (final query in [
+          'chicken AND',
+          'chicken OR',
+          'NEAR(chicken',
+          'chicken "',
+          '"',
+          '*',
+          'chicken^2',
+          'chicken:breast',
+        ]) {
+          expect(
+            await repository.search(query),
+            isA<List<CatalogFood>>(),
+            reason: 'for "$query"',
+          );
+        }
+
+        // Punctuation is stripped by normalisation rather than interpreted, so
+        // the food is still found through it.
         expect(
-          await repository.search(query),
-          isA<List<CatalogFood>>(),
-          reason: 'for "$query"',
+          idsOf(await repository.search('chicken *')),
+          contains(CatalogFixture.chickenBreastRaw),
         );
-      }
+        expect(
+          idsOf(await repository.search('chicken, breast!')),
+          contains(CatalogFixture.chickenBreastRaw),
+        );
 
-      // Punctuation is stripped by normalisation rather than interpreted, so
-      // the food is still found through it.
-      expect(idsOf(await repository.search('chicken *')),
-          contains(CatalogFixture.chickenBreastRaw));
-      expect(idsOf(await repository.search('chicken, breast!')),
-          contains(CatalogFixture.chickenBreastRaw));
-
-      // Digits are kept, because real product names are full of them
-      // ("Fairlife 2% Milk"), so a stray one narrows rather than vanishing.
-      expect(await repository.search('chicken^2'), isEmpty);
-    });
+        // Digits are kept, because real product names are full of them
+        // ("Fairlife 2% Milk"), so a stray one narrows rather than vanishing.
+        expect(await repository.search('chicken^2'), isEmpty);
+      },
+    );
 
     test('a query that matches nothing returns an empty list', () async {
       expect(await repository.search('zzzzzzzz'), isEmpty);
@@ -214,17 +226,21 @@ void main() {
       expect(await repository.getById(''), isNull);
     });
 
-    test('getByIds keeps the requested order and drops what is missing',
-        () async {
-      final foods = await repository.getByIds(<String>[
-        CatalogFixture.eggWholeRaw,
-        'usda:branded:404',
-        CatalogFixture.broccoliRaw,
-      ]);
+    test(
+      'getByIds keeps the requested order and drops what is missing',
+      () async {
+        final foods = await repository.getByIds(<String>[
+          CatalogFixture.eggWholeRaw,
+          'usda:branded:404',
+          CatalogFixture.broccoliRaw,
+        ]);
 
-      expect(idsOf(foods),
-          [CatalogFixture.eggWholeRaw, CatalogFixture.broccoliRaw]);
-    });
+        expect(idsOf(foods), [
+          CatalogFixture.eggWholeRaw,
+          CatalogFixture.broccoliRaw,
+        ]);
+      },
+    );
 
     test('getByIds on an empty request costs no query', () async {
       final before = repository.queryCount;
@@ -235,33 +251,41 @@ void main() {
     test('a superseded record is still resolvable by id', () async {
       // Old references must keep working; supersession hides a record from
       // search, it does not delete it.
-      final food =
-          (await repository.getById(CatalogFixture.fairlifeWithdrawn))!;
+      final food = (await repository.getById(
+        CatalogFixture.fairlifeWithdrawn,
+      ))!;
       expect(food.isSuperseded, isTrue);
       expect(food.supersededBy, CatalogFixture.fairlifeCurrent);
     });
   });
 
   group('nutrients', () {
-    test('a measured zero is not the same as an unreported nutrient',
-        () async {
+    test('a measured zero is not the same as an unreported nutrient', () async {
       final food = (await repository.getById(CatalogFixture.chickenBreastRaw))!;
 
       expect(food.nutrientPer100(NutrientId.fiber), 0.0);
-      expect(food.allNutrients.has(NutrientId.fiber), isTrue,
-          reason: 'measured as none is data');
+      expect(
+        food.allNutrients.has(NutrientId.fiber),
+        isTrue,
+        reason: 'measured as none is data',
+      );
 
       expect(food.nutrientPer100(NutrientId.calcium), isNull);
-      expect(food.allNutrients.has(NutrientId.calcium), isFalse,
-          reason: 'never reported must not read as 0');
+      expect(
+        food.allNutrients.has(NutrientId.calcium),
+        isFalse,
+        reason: 'never reported must not read as 0',
+      );
     });
 
-    test('extended nutrients survive the round trip in registry units',
-        () async {
-      final egg = (await repository.getById(CatalogFixture.eggWholeRaw))!;
-      expect(egg.nutrientPer100(NutrientId.cholesterol), 372);
-      expect(egg.nutrientPer100(NutrientId.vitaminD), 2.0);
-    });
+    test(
+      'extended nutrients survive the round trip in registry units',
+      () async {
+        final egg = (await repository.getById(CatalogFixture.eggWholeRaw))!;
+        expect(egg.nutrientPer100(NutrientId.cholesterol), 372);
+        expect(egg.nutrientPer100(NutrientId.vitaminD), 2.0);
+      },
+    );
 
     test('a food with no extended nutrients simply has none', () async {
       final food = (await repository.getById(CatalogFixture.ribEyeRaw))!;
@@ -286,15 +310,19 @@ void main() {
     });
 
     test('an unknown weight stays unknown', () async {
-      final food =
-          (await repository.getById(CatalogFixture.yogurtUnknownServing))!;
+      final food = (await repository.getById(
+        CatalogFixture.yogurtUnknownServing,
+      ))!;
       final serving = food.servings.single;
 
       expect(serving.description, 'container');
       expect(serving.grams, isNull);
       expect(serving.isConvertible, isFalse);
-      expect(food.nutrientsForServing(serving, 1), isNull,
-          reason: 'the honest answer, not a guessed weight');
+      expect(
+        food.nutrientsForServing(serving, 1),
+        isNull,
+        reason: 'the honest answer, not a guessed weight',
+      );
     });
 
     test('serving provenance survives', () async {
@@ -307,7 +335,10 @@ void main() {
     test('a food with no servings is fine — grams always work', () async {
       final food = (await repository.getById(CatalogFixture.ribEyeRaw))!;
       expect(food.servings, isEmpty);
-      expect(food.nutrientsForGrams(200)[NutrientId.protein], closeTo(44.6, 1e-9));
+      expect(
+        food.nutrientsForGrams(200)[NutrientId.protein],
+        closeTo(44.6, 1e-9),
+      );
     });
   });
 
@@ -320,16 +351,21 @@ void main() {
         '0-811620-02140-1',
       ]) {
         final food = await repository.getByBarcode(spelling);
-        expect(food?.id, CatalogFixture.fairlifeCurrent,
-            reason: 'failed for $spelling');
+        expect(
+          food?.id,
+          CatalogFixture.fairlifeCurrent,
+          reason: 'failed for $spelling',
+        );
       }
     });
 
-    test('two records share the GTIN; the withdrawn one is never returned',
-        () async {
-      final food = await repository.getByBarcode(CatalogFixture.fairlifeGtin);
-      expect(food!.isSuperseded, isFalse);
-    });
+    test(
+      'two records share the GTIN; the withdrawn one is never returned',
+      () async {
+        final food = await repository.getByBarcode(CatalogFixture.fairlifeGtin);
+        expect(food!.isSuperseded, isFalse);
+      },
+    );
 
     test('an unusable barcode finds nothing rather than throwing', () async {
       expect(await repository.getByBarcode('123'), isNull);
@@ -344,14 +380,16 @@ void main() {
 
   group('supersession', () {
     test('an old id resolves to the record that replaced it', () async {
-      final current =
-          await repository.currentVersionOf(CatalogFixture.fairlifeWithdrawn);
+      final current = await repository.currentVersionOf(
+        CatalogFixture.fairlifeWithdrawn,
+      );
       expect(current!.id, CatalogFixture.fairlifeCurrent);
     });
 
     test('a current record resolves to itself', () async {
-      final current =
-          await repository.currentVersionOf(CatalogFixture.fairlifeCurrent);
+      final current = await repository.currentVersionOf(
+        CatalogFixture.fairlifeCurrent,
+      );
       expect(current!.id, CatalogFixture.fairlifeCurrent);
     });
 
@@ -359,24 +397,27 @@ void main() {
       expect(await repository.currentVersionOf('usda:branded:404'), isNull);
     });
 
-    test('a chain pointing at a record this build lacks serves what it has',
-        () async {
-      final broken = _repositoryOver(<FixtureFood>[
-        const FixtureFood(
-          source: FoodSource.usdaBranded,
-          sourceRef: '900001',
-          name: 'Withdrawn Product',
-          brand: 'Acme',
-          kcal: 100,
-          supersededBy: 'usda:branded:does_not_exist',
-        ),
-      ]);
-      addTearDown(broken.close);
+    test(
+      'a chain pointing at a record this build lacks serves what it has',
+      () async {
+        final broken = _repositoryOver(<FixtureFood>[
+          const FixtureFood(
+            source: FoodSource.usdaBranded,
+            sourceRef: '900001',
+            name: 'Withdrawn Product',
+            brand: 'Acme',
+            kcal: 100,
+            supersededBy: 'usda:branded:does_not_exist',
+          ),
+        ]);
+        addTearDown(broken.close);
 
-      final current =
-          await broken.repository.currentVersionOf('usda:branded:900001');
-      expect(current!.id, 'usda:branded:900001');
-    });
+        final current = await broken.repository.currentVersionOf(
+          'usda:branded:900001',
+        );
+        expect(current!.id, 'usda:branded:900001');
+      },
+    );
 
     test('a supersession cycle terminates instead of hanging', () async {
       final cyclic = _repositoryOver(<FixtureFood>[
@@ -431,10 +472,12 @@ void main() {
 
   group('processing level', () {
     test('is null unless the catalogue actually carries one', () async {
-      final generic =
-          (await repository.getById(CatalogFixture.chickenBreastRaw))!;
-      final branded =
-          (await repository.getById(CatalogFixture.fairlifeCurrent))!;
+      final generic = (await repository.getById(
+        CatalogFixture.chickenBreastRaw,
+      ))!;
+      final branded = (await repository.getById(
+        CatalogFixture.fairlifeCurrent,
+      ))!;
 
       expect(generic.processingLevel, isNull);
       expect(branded.processingLevel, 'processed');

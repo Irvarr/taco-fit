@@ -94,8 +94,10 @@ void main() {
 
       // Every entry point answers, and none of them throws.
       expect(await status.repository.search('chicken'), isEmpty);
-      expect(await status.repository.getById(CatalogFixture.eggWholeRaw),
-          isNull);
+      expect(
+        await status.repository.getById(CatalogFixture.eggWholeRaw),
+        isNull,
+      );
       expect(await status.repository.getByIds(<String>['a', 'b']), isEmpty);
       expect(await status.repository.getByBarcode('00811620021401'), isNull);
       expect(await status.repository.currentVersionOf('x'), isNull);
@@ -114,9 +116,8 @@ void main() {
 
     test('an unwritable directory degrades rather than throwing', () async {
       // A file where the directory should be: creating it must fail.
-      final blocked = File(
-        '${directory.path}${Platform.pathSeparator}blocked',
-      )..writeAsStringSync('not a directory');
+      final blocked = File('${directory.path}${Platform.pathSeparator}blocked')
+        ..writeAsStringSync('not a directory');
 
       final status = await CatalogService.prepare(
         source: BytesCatalogSource(CatalogFixture.bytes()),

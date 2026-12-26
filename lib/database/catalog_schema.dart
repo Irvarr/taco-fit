@@ -223,7 +223,8 @@ CREATE TABLE food_nutrient (
   /// External content because it costs about a third of a standalone index for
   /// the same latency. Only `search_name` is indexed — nutrition values are
   /// not text and have no business in a text index.
-  static const String createFoodFts = '''
+  static const String createFoodFts =
+      '''
 CREATE VIRTUAL TABLE food_fts USING fts5(
   search_name,
   content='food',
@@ -253,7 +254,8 @@ CREATE VIRTUAL TABLE food_fts USING fts5(
   ];
 
   /// Populates the FTS index from the food table after a bulk load.
-  static const String populateFts = 'INSERT INTO food_fts(rowid, search_name) '
+  static const String populateFts =
+      'INSERT INTO food_fts(rowid, search_name) '
       'SELECT key, search_name FROM food';
 
   /// Normalises text for the `search_name` column.
@@ -264,8 +266,9 @@ CREATE VIRTUAL TABLE food_fts USING fts5(
     final buffer = StringBuffer();
     for (final rune in value.toLowerCase().runes) {
       final char = String.fromCharCode(rune);
-      buffer
-          .write(_foldDiacritic(char) ?? (_isAlphanumeric(rune) ? char : ' '));
+      buffer.write(
+        _foldDiacritic(char) ?? (_isAlphanumeric(rune) ? char : ' '),
+      );
     }
     return buffer
         .toString()

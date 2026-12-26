@@ -31,8 +31,7 @@ void main() {
     if (directory.existsSync()) directory.deleteSync(recursive: true);
   });
 
-  String path(String name) =>
-      '${directory.path}${Platform.pathSeparator}$name';
+  String path(String name) => '${directory.path}${Platform.pathSeparator}$name';
 
   group('opening a valid catalogue', () {
     test('reads its self-description', () {
@@ -76,8 +75,10 @@ void main() {
     test('an index that was never populated', () {
       // Opens fine, answers every structural question, returns nothing for
       // every search. This is the failure the smoke query exists for.
-      final file = CatalogFixture.write(path('empty_fts.db'),
-          populateFts: false);
+      final file = CatalogFixture.write(
+        path('empty_fts.db'),
+        populateFts: false,
+      );
       final validation = CatalogDatabase.validateFile(file.path);
 
       expect(validation.isValid, isFalse);
@@ -106,8 +107,7 @@ void main() {
     });
 
     test('missing catalog_meta rows', () {
-      final file =
-          CatalogFixture.write(path('nometa.db'), includeMeta: false);
+      final file = CatalogFixture.write(path('nometa.db'), includeMeta: false);
       final validation = CatalogDatabase.validateFile(file.path);
 
       expect(validation.isValid, isFalse);
@@ -142,8 +142,10 @@ void main() {
     });
 
     test('a catalogue with no foods', () {
-      final file = CatalogFixture.write(path('nofoods.db'),
-          foods: const <FixtureFood>[]);
+      final file = CatalogFixture.write(
+        path('nofoods.db'),
+        foods: const <FixtureFood>[],
+      );
       final validation = CatalogDatabase.validateFile(file.path);
 
       expect(validation.isValid, isFalse);
@@ -159,11 +161,7 @@ void main() {
     });
 
     test('validation never throws, whatever the input', () {
-      for (final candidate in <String>[
-        path('absent.db'),
-        directory.path,
-        '',
-      ]) {
+      for (final candidate in <String>[path('absent.db'), directory.path, '']) {
         expect(CatalogDatabase.validateFile(candidate).isValid, isFalse);
       }
     });

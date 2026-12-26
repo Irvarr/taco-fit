@@ -27,9 +27,9 @@ import '../support/catalog_fixture.dart';
 void _mockPathProvider(Directory directory) {
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(
-    const MethodChannel('plugins.flutter.io/path_provider'),
-    (call) async => directory.path,
-  );
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (call) async => directory.path,
+      );
 }
 
 void main() {
@@ -69,8 +69,10 @@ void main() {
 
       expect(result.isFatal, isFalse);
       expect(result.catalogAvailable, isTrue);
-      expect(result.catalogStatus!.metadata!.catalogVersion,
-          CatalogFixture.version);
+      expect(
+        result.catalogStatus!.metadata!.catalogVersion,
+        CatalogFixture.version,
+      );
 
       final results = await result.foodRepository.search('broccoli');
       expect(results.single.id, CatalogFixture.broccoliRaw);
@@ -116,14 +118,16 @@ void main() {
       expect(result.catalogStatus!.problems, isNotEmpty);
     });
 
-    test('the repository is still callable, and answers with nothing',
-        () async {
-      final result = await boot();
+    test(
+      'the repository is still callable, and answers with nothing',
+      () async {
+        final result = await boot();
 
-      expect(result.foodRepository, isA<UnavailableFoodRepository>());
-      expect(result.foodRepository.isAvailable, isFalse);
-      expect(await result.foodRepository.search('chicken'), isEmpty);
-    });
+        expect(result.foodRepository, isA<UnavailableFoodRepository>());
+        expect(result.foodRepository.isAvailable, isFalse);
+        expect(await result.foodRepository.search('chicken'), isEmpty);
+      },
+    );
 
     test('the diary is untouched by a catalogue failure', () async {
       // The whole reason the catalogue stage is non-fatal: user data lives in
@@ -155,8 +159,10 @@ void main() {
       );
 
       expect(result.isFatal, isFalse);
-      expect(HiveSetup.mealsBox.get('entry-1')!.foodName,
-          'Chicken, breast, raw');
+      expect(
+        HiveSetup.mealsBox.get('entry-1')!.foodName,
+        'Chicken, breast, raw',
+      );
     });
   });
 
@@ -177,8 +183,10 @@ void main() {
         ),
       );
 
-      expect(result.catalogStatus!.outcome,
-          CatalogInstallOutcome.alreadyCurrent);
+      expect(
+        result.catalogStatus!.outcome,
+        CatalogInstallOutcome.alreadyCurrent,
+      );
       expect(result.catalogAvailable, isTrue);
       result.catalogStatus!.close();
     });

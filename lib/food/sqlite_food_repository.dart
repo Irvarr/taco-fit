@@ -36,10 +36,7 @@ class SqliteFoodRepository implements FoodRepository {
   /// Ranking weights and limits. Provisional until Phase 5 re-tunes them.
   final FoodSearchConfig config;
 
-  SqliteFoodRepository(
-    this._catalog, {
-    this.config = const FoodSearchConfig(),
-  });
+  SqliteFoodRepository(this._catalog, {this.config = const FoodSearchConfig()});
 
   /// Which catalogue build is being served, for diagnostics and update checks.
   CatalogMetadata get metadata => _catalog.metadata;
@@ -57,7 +54,10 @@ class SqliteFoodRepository implements FoodRepository {
   int get queryCount => _queryCount;
 
   /// Every read goes through here so nothing escapes the count.
-  ResultSet _select(String sql, [List<Object?> parameters = const <Object?>[]]) {
+  ResultSet _select(
+    String sql, [
+    List<Object?> parameters = const <Object?>[],
+  ]) {
     _queryCount++;
     return _database.select(sql, parameters);
   }
@@ -69,8 +69,9 @@ class SqliteFoodRepository implements FoodRepository {
 
   @override
   Future<List<CatalogFood>> search(String query, {int? limit}) async {
-    final normalized =
-        SearchAliases.expand(CatalogSchema.normalizeSearchText(query));
+    final normalized = SearchAliases.expand(
+      CatalogSchema.normalizeSearchText(query),
+    );
     final tokens = normalized.split(' ').where((t) => t.isNotEmpty).toList();
     if (tokens.isEmpty) return const <CatalogFood>[];
 
@@ -157,7 +158,8 @@ LIMIT ?''';
     final seen = <String>{};
     for (final candidate in scored) {
       if (out.length >= limit) break;
-      if (config.dedupeEnabled && '${candidate.row['source']}' == 'usda_branded') {
+      if (config.dedupeEnabled &&
+          '${candidate.row['source']}' == 'usda_branded') {
         final words = '${candidate.row['search_name']}'.split(' ');
         final head = words.take(config.dedupeNameWords).join(' ');
         final key = '${candidate.row['brand'] ?? ''}|$head';
@@ -245,8 +247,9 @@ LIMIT ?''';
   }
 
   Row? _rowById(String foodId) {
-    final rows =
-        _select('$_selectFood WHERE f.id = ? LIMIT 1', <Object?>[foodId]);
+    final rows = _select('$_selectFood WHERE f.id = ? LIMIT 1', <Object?>[
+      foodId,
+    ]);
     return rows.isEmpty ? null : rows.first;
   }
 
@@ -291,13 +294,17 @@ FROM food f''';
     final byKey = <int, List<Serving>>{};
     for (final row in rows) {
       final key = row['food_key'] as int;
-      byKey.putIfAbsent(key, () => <Serving>[]).add(Serving(
-            amount: _toDouble(row['amount']) ?? 1.0,
-            description: '${row['description']}',
-            grams: _toDouble(row['grams']),
-            isDefault: row['is_default'] == 1,
-            source: '${row['source']}',
-          ));
+      byKey
+          .putIfAbsent(key, () => <Serving>[])
+          .add(
+            Serving(
+              amount: _toDouble(row['amount']) ?? 1.0,
+              description: '${row['description']}',
+              grams: _toDouble(row['grams']),
+              isDefault: row['is_default'] == 1,
+              source: '${row['source']}',
+            ),
+          );
     }
     return byKey;
   }

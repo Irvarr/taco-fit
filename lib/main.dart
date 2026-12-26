@@ -42,8 +42,9 @@ class _MacroTacoAppState extends State<MacroTacoApp> {
   /// Which stage is running, so the splash can say so. A ValueNotifier rather
   /// than setState because stages fire while the FutureBuilder is already
   /// waiting, and rebuilding the whole app for a caption would restart it.
-  final ValueNotifier<BootstrapStage?> _stage =
-      ValueNotifier<BootstrapStage?>(null);
+  final ValueNotifier<BootstrapStage?> _stage = ValueNotifier<BootstrapStage?>(
+    null,
+  );
 
   @override
   void initState() {

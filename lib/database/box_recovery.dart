@@ -48,7 +48,8 @@ class BoxRecovery {
   });
 
   @override
-  String toString() => 'BoxRecovery($boxName, kept: $recordsKept, '
+  String toString() =>
+      'BoxRecovery($boxName, kept: $recordsKept, '
       'damaged regions: $damagedRegions, original: $preservedPath)';
 }
 
@@ -93,12 +94,14 @@ class BoxRecoverer {
 
       final preserved = _preserve(file, original, now());
       _replace(file, salvaged.bytes);
-      onRecovered(BoxRecovery(
-        boxName: name,
-        preservedPath: preserved.path,
-        recordsKept: salvaged.recordsKept,
-        damagedRegions: salvaged.damagedRegions,
-      ));
+      onRecovered(
+        BoxRecovery(
+          boxName: name,
+          preservedPath: preserved.path,
+          recordsKept: salvaged.recordsKept,
+          damagedRegions: salvaged.damagedRegions,
+        ),
+      );
     }
     return Hive.openBox<T>(name, crashRecovery: false);
   }

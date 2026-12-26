@@ -30,10 +30,7 @@ void main() {
     if (directory.existsSync()) directory.deleteSync(recursive: true);
   });
 
-  CatalogInstaller installerFor(
-    Uint8List? bytes, {
-    String? declaredVersion,
-  }) {
+  CatalogInstaller installerFor(Uint8List? bytes, {String? declaredVersion}) {
     return CatalogInstaller(
       directory: directory,
       source: BytesCatalogSource(bytes, declaredVersion: declaredVersion),
@@ -41,18 +38,19 @@ void main() {
   }
 
   Future<void> installValid({String version = CatalogFixture.version}) async {
-    final result =
-        await installerFor(CatalogFixture.bytes(catalogVersion: version))
-            .ensureInstalled();
+    final result = await installerFor(
+      CatalogFixture.bytes(catalogVersion: version),
+    ).ensureInstalled();
     expect(result.outcome, CatalogInstallOutcome.installed);
   }
 
-  List<String> filesIn(Directory dir) => dir
-      .listSync()
-      .map((e) => e.uri.pathSegments.last)
-      .where((name) => name.isNotEmpty)
-      .toList()
-    ..sort();
+  List<String> filesIn(Directory dir) =>
+      dir
+          .listSync()
+          .map((e) => e.uri.pathSegments.last)
+          .where((name) => name.isNotEmpty)
+          .toList()
+        ..sort();
 
   group('first install', () {
     test('validates and installs into an empty directory', () async {
@@ -119,7 +117,8 @@ void main() {
       final marker = DateTime(2020, 1, 1);
       installed.setLastModifiedSync(marker);
 
-      final result = await installerFor(CatalogFixture.bytes()).ensureInstalled();
+      final result = await installerFor(CatalogFixture.bytes())
+          .ensureInstalled();
 
       expect(result.outcome, CatalogInstallOutcome.alreadyCurrent);
       expect(installed.lastModifiedSync(), marker);
@@ -128,9 +127,9 @@ void main() {
 
     test('a newer version replaces the old one', () async {
       await installValid(version: 'fixture-1');
-      final result =
-          await installerFor(CatalogFixture.bytes(catalogVersion: 'fixture-2'))
-              .ensureInstalled();
+      final result = await installerFor(
+        CatalogFixture.bytes(catalogVersion: 'fixture-2'),
+      ).ensureInstalled();
 
       expect(result.outcome, CatalogInstallOutcome.installed);
       final validation = CatalogDatabase.validateFile(result.path!);
@@ -149,8 +148,11 @@ void main() {
       expect(result.hasCatalog, isTrue);
 
       final validation = CatalogDatabase.validateFile(result.path!);
-      expect(validation.isValid, isTrue,
-          reason: 'the working catalogue must survive a failed install');
+      expect(
+        validation.isValid,
+        isTrue,
+        reason: 'the working catalogue must survive a failed install',
+      );
       expect(validation.metadata!.catalogVersion, CatalogFixture.version);
       expect(filesIn(directory), <String>[CatalogInstaller.fileName]);
     }
@@ -168,9 +170,7 @@ void main() {
     });
 
     test('a candidate that is not a database at all', () async {
-      await expectKeptExisting(
-        Uint8List.fromList(List<int>.filled(4096, 42)),
-      );
+      await expectKeptExisting(Uint8List.fromList(List<int>.filled(4096, 42)));
     });
 
     test('a source with nothing to offer', () async {
@@ -183,16 +183,18 @@ void main() {
   });
 
   group('when there is nothing usable at all', () {
-    test('reports unavailable rather than installing something broken',
-        () async {
-      final result = await installerFor(
-        CatalogFixture.bytes(populateFts: false),
-      ).ensureInstalled();
+    test(
+      'reports unavailable rather than installing something broken',
+      () async {
+        final result = await installerFor(
+          CatalogFixture.bytes(populateFts: false),
+        ).ensureInstalled();
 
-      expect(result.outcome, CatalogInstallOutcome.unavailable);
-      expect(result.hasCatalog, isFalse);
-      expect(result.problems, isNotEmpty);
-    });
+        expect(result.outcome, CatalogInstallOutcome.unavailable);
+        expect(result.hasCatalog, isFalse);
+        expect(result.problems, isNotEmpty);
+      },
+    );
 
     test('leaves no partial file behind', () async {
       await installerFor(Uint8List.fromList(<int>[1, 2, 3])).ensureInstalled();
@@ -206,8 +208,7 @@ void main() {
       expect(result.hasCatalog, isFalse);
     });
 
-    test('a source that throws is handled like one that has nothing',
-        () async {
+    test('a source that throws is handled like one that has nothing', () async {
       final result = await CatalogInstaller(
         directory: directory,
         source: const _ThrowingCatalogSource(),
@@ -217,8 +218,7 @@ void main() {
       expect(result.problems.join(' '), contains('unreadable'));
     });
 
-    test('a throwing source does not disturb an installed catalogue',
-        () async {
+    test('a throwing source does not disturb an installed catalogue', () async {
       await installValid();
       final result = await CatalogInstaller(
         directory: directory,
@@ -251,20 +251,22 @@ void main() {
       expect(CatalogDatabase.validateFile(result.path!).isValid, isTrue);
     });
 
-    test('an unreadable installed catalogue is replaced, not repaired',
-        () async {
-      final installed = File(
-        '${directory.path}${Platform.pathSeparator}'
-        '${CatalogInstaller.fileName}',
-      );
-      installed.writeAsBytesSync(Uint8List.fromList(List<int>.filled(64, 9)));
+    test(
+      'an unreadable installed catalogue is replaced, not repaired',
+      () async {
+        final installed = File(
+          '${directory.path}${Platform.pathSeparator}'
+          '${CatalogInstaller.fileName}',
+        );
+        installed.writeAsBytesSync(Uint8List.fromList(List<int>.filled(64, 9)));
 
-      final result = await installerFor(CatalogFixture.bytes())
-          .ensureInstalled();
+        final result = await installerFor(CatalogFixture.bytes())
+            .ensureInstalled();
 
-      expect(result.outcome, CatalogInstallOutcome.installed);
-      expect(CatalogDatabase.validateFile(result.path!).isValid, isTrue);
-    });
+        expect(result.outcome, CatalogInstallOutcome.installed);
+        expect(CatalogDatabase.validateFile(result.path!).isValid, isTrue);
+      },
+    );
   });
 
   group('the installed catalogue is queryable end to end', () {

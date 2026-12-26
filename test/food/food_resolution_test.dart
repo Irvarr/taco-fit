@@ -89,9 +89,9 @@ void main() {
     });
 
     test('an unknown-weight serving survives as unknown', () async {
-      await snapshots.capture(food(
-        servings: const [Serving(amount: 1, description: 'container')],
-      ));
+      await snapshots.capture(
+        food(servings: const [Serving(amount: 1, description: 'container')]),
+      );
       await store.restart();
 
       final revived = FoodSnapshotRepository().getAll().single;
@@ -108,18 +108,22 @@ void main() {
       expect(rebuilt.id, original.id);
       expect(rebuilt.sourceRef, '2032443');
       expect(rebuilt.nutrientPer100(NutrientId.sodium), 47.0);
-      expect(rebuilt.nutrientsForGrams(200)[NutrientId.energyKcal],
-          closeTo(102, 1e-9));
+      expect(
+        rebuilt.nutrientsForGrams(200)[NutrientId.energyKcal],
+        closeTo(102, 1e-9),
+      );
     });
 
-    test('a nutrient the food never had stays unknown in the snapshot',
-        () async {
-      await snapshots.capture(food());
-      final nutrients = snapshots.getAll().single.nutrients;
+    test(
+      'a nutrient the food never had stays unknown in the snapshot',
+      () async {
+        await snapshots.capture(food());
+        final nutrients = snapshots.getAll().single.nutrients;
 
-      expect(nutrients.has(NutrientId.energyKcal), isTrue);
-      expect(nutrients.has(NutrientId.potassium), isFalse);
-    });
+        expect(nutrients.has(NutrientId.energyKcal), isTrue);
+        expect(nutrients.has(NutrientId.potassium), isFalse);
+      },
+    );
   });
 
   group('one snapshot per food', () {
@@ -137,8 +141,10 @@ void main() {
 
       // The catalogue later changes the food, but a snapshot the user already
       // has is a valid fallback and must not be silently rewritten.
-      final changed =
-          original.copyWith(name: 'Renamed upstream', kcalPer100: 99);
+      final changed = original.copyWith(
+        name: 'Renamed upstream',
+        kcalPer100: 99,
+      );
       final kept = await snapshots.captureIfAbsent(changed);
 
       expect(kept.name, 'Original name');
@@ -182,24 +188,26 @@ void main() {
       expect(result.isFromSnapshot, isFalse);
     });
 
-    test('falls back to the snapshot when the food left the catalogue',
-        () async {
-      final subject = food();
-      await snapshots.capture(subject);
+    test(
+      'falls back to the snapshot when the food left the catalogue',
+      () async {
+        final subject = food();
+        await snapshots.capture(subject);
 
-      // A later catalogue build no longer carries it.
-      final resolver = FoodResolver(
-        catalog: InMemoryFoodRepository(const <CatalogFood>[]),
-        snapshots: snapshots,
-      );
+        // A later catalogue build no longer carries it.
+        final resolver = FoodResolver(
+          catalog: InMemoryFoodRepository(const <CatalogFood>[]),
+          snapshots: snapshots,
+        );
 
-      final result = await resolver.resolve(subject.id);
+        final result = await resolver.resolve(subject.id);
 
-      expect(result, isA<FoodFromSnapshot>());
-      expect(result.isAvailable, isTrue);
-      expect(result.foodOrNull!.name, subject.name);
-      expect((result as FoodFromSnapshot).capturedAt, isNotNull);
-    });
+        expect(result, isA<FoodFromSnapshot>());
+        expect(result.isAvailable, isTrue);
+        expect(result.foodOrNull!.name, subject.name);
+        expect((result as FoodFromSnapshot).capturedAt, isNotNull);
+      },
+    );
 
     test('reports unavailable, carrying the id, when nothing has it', () async {
       final resolver = FoodResolver(
@@ -271,8 +279,10 @@ void main() {
 
   group('supersession', () {
     test('an old id resolves to the current record', () async {
-      final old =
-          food(sourceRef: '900001', supersededBy: 'usda:branded:900002');
+      final old = food(
+        sourceRef: '900001',
+        supersededBy: 'usda:branded:900002',
+      );
       final current = food(sourceRef: '900002', name: 'Fairlife 2% (current)');
 
       final resolver = FoodResolver(
@@ -340,7 +350,7 @@ void main() {
         '00811620021401',
         '0811620021401',
         '811620021401',
-        '0-811620-02140-1'
+        '0-811620-02140-1',
       ]) {
         final found = await repo.getByBarcode(spelling);
         expect(found?.id, subject.id, reason: 'failed for $spelling');

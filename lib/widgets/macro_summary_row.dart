@@ -29,27 +29,27 @@ class MacroSummaryRow extends StatelessWidget {
       children: [
         Expanded(
           child: MacroCard(
-            label:       'Protein',
-            consumed:    consumedProtein,
-            goal:        goalProtein,
+            label: 'Protein',
+            consumed: consumedProtein,
+            goal: goalProtein,
             accentColor: const Color(0xFF5C6BC0),
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: MacroCard(
-            label:       'Carbs',
-            consumed:    consumedCarbs,
-            goal:        goalCarbs,
+            label: 'Carbs',
+            consumed: consumedCarbs,
+            goal: goalCarbs,
             accentColor: const Color(0xFFFF8A65),
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: MacroCard(
-            label:       'Fat',
-            consumed:    consumedFats,
-            goal:        goalFats,
+            label: 'Fat',
+            consumed: consumedFats,
+            goal: goalFats,
             accentColor: const Color(0xFF26A69A),
           ),
         ),
@@ -77,11 +77,11 @@ class MacroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isOver    = consumed > goal;
-    final progress  = goal > 0 ? (consumed / goal).clamp(0.0, 1.0) : 0.0;
+    final isOver = consumed > goal;
+    final progress = goal > 0 ? (consumed / goal).clamp(0.0, 1.0) : 0.0;
     final remaining = (goal - consumed).abs();
-    final barColor  = isOver ? const Color(0xFFEF5350) : accentColor;
-    final pct       = goal > 0 ? (consumed / goal * 100).clamp(0.0, 999.0) : 0.0;
+    final barColor = isOver ? const Color(0xFFEF5350) : accentColor;
+    final pct = goal > 0 ? (consumed / goal * 100).clamp(0.0, 999.0) : 0.0;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),

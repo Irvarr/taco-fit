@@ -41,18 +41,14 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _openLogFood() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const LogMealScreen()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const LogMealScreen()));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _screens,
-      ),
+      body: IndexedStack(index: _selectedIndex, children: _screens),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openLogFood,
         backgroundColor: const Color(0xFFE8622A),

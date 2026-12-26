@@ -94,15 +94,15 @@ class FoodSearchConfig {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'resultLimit': resultLimit,
-        'sourcePriorWeight': sourcePriorWeight,
-        'exactMatchBoost': exactMatchBoost,
-        'prefixMatchBoost': prefixMatchBoost,
-        'dedupeEnabled': dedupeEnabled,
-        'dedupeNameWords': dedupeNameWords,
-        'prefixLastToken': prefixLastToken,
-        'candidateMultiplier': candidateMultiplier,
-      };
+    'resultLimit': resultLimit,
+    'sourcePriorWeight': sourcePriorWeight,
+    'exactMatchBoost': exactMatchBoost,
+    'prefixMatchBoost': prefixMatchBoost,
+    'dedupeEnabled': dedupeEnabled,
+    'dedupeNameWords': dedupeNameWords,
+    'prefixLastToken': prefixLastToken,
+    'candidateMultiplier': candidateMultiplier,
+  };
 }
 
 /// Query rewrites for compound words the source spells as two tokens.

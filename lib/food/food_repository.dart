@@ -92,9 +92,7 @@ class InMemoryFoodRepository implements FoodRepository {
   InMemoryFoodRepository(
     Iterable<CatalogFood> foods, {
     this.config = const FoodSearchConfig(),
-  }) : _byId = <String, CatalogFood>{
-          for (final food in foods) food.id: food,
-        };
+  }) : _byId = <String, CatalogFood>{for (final food in foods) food.id: food};
 
   @override
   bool get isAvailable => true;

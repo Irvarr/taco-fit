@@ -57,7 +57,8 @@ class CatalogStatus {
   void close() => _database?.close();
 
   @override
-  String toString() => 'CatalogStatus(${outcome.name}, '
+  String toString() =>
+      'CatalogStatus(${outcome.name}, '
       '${isAvailable ? metadata : 'unavailable'}'
       '${problems.isEmpty ? '' : ', ${problems.join('; ')}'})';
 }

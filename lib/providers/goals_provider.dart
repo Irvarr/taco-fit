@@ -10,7 +10,7 @@ class GoalsProvider extends ChangeNotifier {
   late UserGoals _goals;
 
   GoalsProvider({GoalsRepository? repository})
-      : _repository = repository ?? GoalsRepository() {
+    : _repository = repository ?? GoalsRepository() {
     _goals = _repository.getGoals().normalized();
   }
 

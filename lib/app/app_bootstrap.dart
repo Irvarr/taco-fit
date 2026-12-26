@@ -95,21 +95,21 @@ class BootstrapResult {
     required this.migrationReport,
     required this.foodDataAvailable,
     required this.catalogStatus,
-  })  : isFatal = false,
-        failedStage = null,
-        error = null,
-        stackTrace = null;
+  }) : isFatal = false,
+       failedStage = null,
+       error = null,
+       stackTrace = null;
 
   /// Startup failed in a way the app cannot continue past.
   const BootstrapResult.fatal({
     required BootstrapStage this.failedStage,
     required this.error,
     this.stackTrace,
-  })  : isFatal = true,
-        localProfileId = null,
-        migrationReport = null,
-        foodDataAvailable = false,
-        catalogStatus = null;
+  }) : isFatal = true,
+       localProfileId = null,
+       migrationReport = null,
+       foodDataAvailable = false,
+       catalogStatus = null;
 
   /// True when the app is usable but the food database is missing.
   ///

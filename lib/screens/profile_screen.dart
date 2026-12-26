@@ -200,10 +200,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (!_pctValid) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Macro percentages must total 100%'),
-        behavior: SnackBarBehavior.floating,
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Macro percentages must total 100%'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
       return;
     }
 
@@ -228,13 +230,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: const Text('Goals saved'),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        duration: const Duration(seconds: 2),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Goals saved'),
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   Future<void> _resetToDefaults() async {
@@ -471,11 +477,7 @@ class _PctSumIndicator extends StatelessWidget {
 
     return Text(
       '${total.toStringAsFixed(1)}%',
-      style: TextStyle(
-        fontSize: 12,
-        color: color,
-        fontWeight: FontWeight.w700,
-      ),
+      style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w700),
     );
   }
 }
@@ -524,8 +526,9 @@ class _CalorieMathCard extends StatelessWidget {
               Text(
                 '${macroCalories.toStringAsFixed(0)} / ${goalCalories.toStringAsFixed(0)} kcal',
                 style: TextStyle(
-                  color:
-                      valid ? const Color(0xFF43A047) : const Color(0xFFEF5350),
+                  color: valid
+                      ? const Color(0xFF43A047)
+                      : const Color(0xFFEF5350),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -542,10 +545,7 @@ class _CalorieMathCard extends StatelessWidget {
               delta > 0
                   ? '${delta.toStringAsFixed(0)} kcal left unassigned'
                   : '${delta.abs().toStringAsFixed(0)} kcal over goal',
-              style: const TextStyle(
-                color: Color(0xFF8A8A8E),
-                fontSize: 12,
-              ),
+              style: const TextStyle(color: Color(0xFF8A8A8E), fontSize: 12),
             ),
           ],
         ],
@@ -668,8 +668,10 @@ class _GoalField extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             borderSide: const BorderSide(color: Color(0xFFEF5350), width: 2),
           ),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
         ),
       ),
     );

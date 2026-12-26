@@ -44,9 +44,8 @@ class CatalogValidation {
   bool get isValid => problems.isEmpty;
 
   @override
-  String toString() => isValid
-      ? 'valid ($metadata)'
-      : 'invalid: ${problems.join('; ')}';
+  String toString() =>
+      isValid ? 'valid ($metadata)' : 'invalid: ${problems.join('; ')}';
 }
 
 /// An open, read-only catalogue.
@@ -101,12 +100,15 @@ class CatalogDatabase {
 
     try {
       final present = db
-          .select("SELECT name FROM sqlite_master WHERE type IN "
-              "('table','view')")
+          .select(
+            "SELECT name FROM sqlite_master WHERE type IN "
+            "('table','view')",
+          )
           .map((row) => '${row['name']}')
           .toSet();
-      final missing =
-          CatalogSchema.tables.where((t) => !present.contains(t)).toList();
+      final missing = CatalogSchema.tables
+          .where((t) => !present.contains(t))
+          .toList();
       if (missing.isNotEmpty) {
         problems.add('missing tables: ${missing.join(', ')}');
         // Nothing below can be trusted without them.
@@ -115,8 +117,10 @@ class CatalogDatabase {
 
       metadata = CatalogMetadata.fromMap(readMeta(db));
       if (metadata == null) {
-        problems.add('catalog_meta is missing required keys '
-            '(${CatalogSchema.requiredMetaKeys.join(', ')})');
+        problems.add(
+          'catalog_meta is missing required keys '
+          '(${CatalogSchema.requiredMetaKeys.join(', ')})',
+        );
         return CatalogValidation(List<String>.unmodifiable(problems), null);
       }
       problems.addAll(metadata.compatibility.problems);

@@ -45,7 +45,8 @@ class MigrationReport {
   bool get didMigrate => fromVersion != toVersion || mealEntriesBackfilled > 0;
 
   @override
-  String toString() => 'MigrationReport(v$fromVersion -> v$toVersion, '
+  String toString() =>
+      'MigrationReport(v$fromVersion -> v$toVersion, '
       'backfilled: $mealEntriesBackfilled, skipped: $skippedNewerSchema)';
 }
 

@@ -22,8 +22,8 @@ void main() {
 
     test('no registered ID collides with a retired one', () {
       final overlap = HiveTypeIds.registered.toSet().intersection(
-            HiveTypeIds.retired.toSet(),
-          );
+        HiveTypeIds.retired.toSet(),
+      );
       expect(
         overlap,
         isEmpty,
@@ -33,7 +33,9 @@ void main() {
 
     test('nextAvailable is free', () {
       expect(
-          HiveTypeIds.registered, isNot(contains(HiveTypeIds.nextAvailable)));
+        HiveTypeIds.registered,
+        isNot(contains(HiveTypeIds.nextAvailable)),
+      );
       expect(HiveTypeIds.retired, isNot(contains(HiveTypeIds.nextAvailable)));
     });
 

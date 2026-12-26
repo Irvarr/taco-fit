@@ -300,19 +300,18 @@ void main() {
         NutrientAmounts.from({NutrientId.sodium: 5.0}),
       ]);
 
-      expect(totals.keys,
-          unorderedEquals([NutrientId.protein, NutrientId.sodium]));
+      expect(
+        totals.keys,
+        unorderedEquals([NutrientId.protein, NutrientId.sodium]),
+      );
       expect(totals[NutrientId.protein]!.foodsWithData, 1);
       expect(totals[NutrientId.protein]!.totalFoods, 2);
     });
 
     test('a total carries its canonical unit', () {
-      final total = NutrientAggregator.total(
-        [
-          NutrientAmounts.from({NutrientId.sodium: 100.0})
-        ],
-        NutrientId.sodium,
-      );
+      final total = NutrientAggregator.total([
+        NutrientAmounts.from({NutrientId.sodium: 100.0}),
+      ], NutrientId.sodium);
       expect(total.unit, NutrientUnit.milligrams);
     });
   });

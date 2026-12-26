@@ -113,7 +113,8 @@ class DiaryDate implements Comparable<DiaryDate> {
   ///
   /// This is the only representation written to storage. It sorts
   /// lexicographically in calendar order and carries no timezone.
-  String get iso => '${year.toString().padLeft(4, '0')}-'
+  String get iso =>
+      '${year.toString().padLeft(4, '0')}-'
       '${month.toString().padLeft(2, '0')}-'
       '${day.toString().padLeft(2, '0')}';
 

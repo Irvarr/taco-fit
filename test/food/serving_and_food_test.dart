@@ -114,10 +114,15 @@ void main() {
       // The whole point: nothing here is tied to catalogue row order.
       expect(json.keys, isNot(contains('id')));
       expect(
-          json.keys,
-          unorderedEquals(
-            ['amount', 'description', 'grams', 'isDefault', 'source'],
-          ));
+        json.keys,
+        unorderedEquals([
+          'amount',
+          'description',
+          'grams',
+          'isDefault',
+          'source',
+        ]),
+      );
     });
 
     test('round-trips through JSON, preserving unknown grams', () {
@@ -231,8 +236,10 @@ void main() {
       // USDA publishes no processing classification, so catalogue foods
       // import as null rather than being assigned a guess.
       expect(buildFood().processingLevel, isNull);
-      expect(buildFood(processingLevel: 'unprocessed').processingLevel,
-          'unprocessed');
+      expect(
+        buildFood(processingLevel: 'unprocessed').processingLevel,
+        'unprocessed',
+      );
     });
 
     test('a superseded food is resolvable but not searchable', () {
@@ -252,8 +259,10 @@ void main() {
 
     test('takes its ranking prior from its source', () {
       expect(
-        buildFood(source: FoodSource.usdaFoundation, sourceRef: '1')
-            .dataQuality,
+        buildFood(
+          source: FoodSource.usdaFoundation,
+          sourceRef: '1',
+        ).dataQuality,
         FoodSource.rankingPriorFor(FoodSource.usdaFoundation),
       );
       expect(
@@ -263,25 +272,29 @@ void main() {
     });
 
     test('default serving is the flagged one, else the first', () {
-      final flagged = buildFood(servings: const [
-        Serving(amount: 1, description: 'oz', grams: 28.35),
-        Serving(amount: 1, description: 'cup', grams: 240, isDefault: true),
-      ]);
+      final flagged = buildFood(
+        servings: const [
+          Serving(amount: 1, description: 'oz', grams: 28.35),
+          Serving(amount: 1, description: 'cup', grams: 240, isDefault: true),
+        ],
+      );
       expect(flagged.defaultServing!.description, 'cup');
 
-      final unflagged = buildFood(servings: const [
-        Serving(amount: 1, description: 'oz', grams: 28.35),
-      ]);
+      final unflagged = buildFood(
+        servings: const [Serving(amount: 1, description: 'oz', grams: 28.35)],
+      );
       expect(unflagged.defaultServing!.description, 'oz');
 
       expect(buildFood().defaultServing, isNull);
     });
 
     test('convertibleServings excludes unknown-weight servings', () {
-      final food = buildFood(servings: const [
-        Serving(amount: 1, description: 'cup', grams: 240),
-        Serving(amount: 1, description: 'container'),
-      ]);
+      final food = buildFood(
+        servings: const [
+          Serving(amount: 1, description: 'cup', grams: 240),
+          Serving(amount: 1, description: 'container'),
+        ],
+      );
 
       expect(food.convertibleServings.length, 1);
       expect(food.convertibleServings.single.description, 'cup');

@@ -116,10 +116,10 @@ class CatalogFood {
     this.archived = false,
     this.catalogVersion,
     int? dataQuality,
-  })  : barcode = Gtin.normalize(barcode),
-        extendedNutrients = extendedNutrients ?? NutrientAmounts.empty,
-        servings = List<Serving>.unmodifiable(servings ?? const <Serving>[]),
-        dataQuality = dataQuality ?? FoodSource.rankingPriorFor(source);
+  }) : barcode = Gtin.normalize(barcode),
+       extendedNutrients = extendedNutrients ?? NutrientAmounts.empty,
+       servings = List<Serving>.unmodifiable(servings ?? const <Serving>[]),
+       dataQuality = dataQuality ?? FoodSource.rankingPriorFor(source);
 
   /// Builds a food, deriving its stable id from source and reference.
   ///

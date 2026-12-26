@@ -26,7 +26,7 @@ class LocalProfileRepository {
   final IdGenerator _newId;
 
   LocalProfileRepository({IdGenerator? idGenerator})
-      : _newId = idGenerator ?? Ids.newId;
+    : _newId = idGenerator ?? Ids.newId;
 
   /// The stored profile ID, or null if one has not been created yet.
   ///

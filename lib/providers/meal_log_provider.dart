@@ -58,9 +58,9 @@ class MealLogProvider extends ChangeNotifier {
   MacroTotals _totals = MacroTotals.zero;
 
   MealLogProvider({MealRepository? repository, IdGenerator? idGenerator})
-      : _repository = repository ?? MealRepository(),
-        _newId = idGenerator ?? Ids.newId,
-        _activeDay = DiaryDate.today() {
+    : _repository = repository ?? MealRepository(),
+      _newId = idGenerator ?? Ids.newId,
+      _activeDay = DiaryDate.today() {
     // Load meals for today immediately on construction.
     _refresh();
   }

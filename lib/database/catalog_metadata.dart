@@ -79,14 +79,14 @@ class CatalogMetadata {
   /// Serialises back to `catalog_meta` rows. Used by fixtures and, from Phase
   /// 5, by the build pipeline.
   Map<String, String> toMap() => <String, String>{
-        CatalogSchema.metaSchemaVersion: '$schemaVersion',
-        CatalogSchema.metaCatalogVersion: catalogVersion,
-        CatalogSchema.metaFdcRelease: fdcRelease,
-        CatalogSchema.metaBuiltAt:
-            (builtAt ?? DateTime.now().toUtc()).toIso8601String(),
-        CatalogSchema.metaFtsTokenizer: ?ftsTokenizer,
-        if (foodCount != null) metaFoodCount: '$foodCount',
-      };
+    CatalogSchema.metaSchemaVersion: '$schemaVersion',
+    CatalogSchema.metaCatalogVersion: catalogVersion,
+    CatalogSchema.metaFdcRelease: fdcRelease,
+    CatalogSchema.metaBuiltAt: (builtAt ?? DateTime.now().toUtc())
+        .toIso8601String(),
+    CatalogSchema.metaFtsTokenizer: ?ftsTokenizer,
+    if (foodCount != null) metaFoodCount: '$foodCount',
+  };
 
   /// Whether this build can query the file.
   CatalogCompatibility get compatibility {
@@ -112,7 +112,8 @@ class CatalogMetadata {
   }
 
   @override
-  String toString() => 'CatalogMetadata(v$catalogVersion, schema '
+  String toString() =>
+      'CatalogMetadata(v$catalogVersion, schema '
       '$schemaVersion, fdc $fdcRelease)';
 }
 
@@ -124,8 +125,7 @@ class CatalogCompatibility {
   const CatalogCompatibility(this.problems);
 
   /// A compatible catalogue.
-  static const CatalogCompatibility ok =
-      CatalogCompatibility(<String>[]);
+  static const CatalogCompatibility ok = CatalogCompatibility(<String>[]);
 
   bool get isCompatible => problems.isEmpty;
 

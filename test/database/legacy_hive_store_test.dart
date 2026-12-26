@@ -21,8 +21,9 @@ void main() {
   setUp(() async {
     // A copy: opening a box may write to it, and the fixture is evidence.
     directory = Directory.systemTemp.createTempSync('taco_legacy_hive_');
-    for (final file
-        in Directory('test/fixtures/hive_2_2_3').listSync().whereType<File>()) {
+    for (final file in Directory(
+      'test/fixtures/hive_2_2_3',
+    ).listSync().whereType<File>()) {
       file.copySync('${directory.path}/${file.uri.pathSegments.last}');
     }
     await HiveSetup.initAt(directory.path);
@@ -55,8 +56,7 @@ void main() {
     expect(meal.updatedAt!.toUtc(), DateTime.utc(2026, 3, 6, 8));
   });
 
-  test('a meal from before diary dates existed still reads and migrates',
-      () async {
+  test('a meal from before diary dates existed still reads and migrates', () async {
     final before = HiveSetup.mealsBox.get('legacy-1')!;
     expect(before.diaryDateIso, isNull);
     expect(before.category, isNull);
